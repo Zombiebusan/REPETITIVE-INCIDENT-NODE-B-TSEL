@@ -1,0 +1,10 @@
+{
+  "name": "repetitive-incident-nodeb",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/build.cjs",
+    "start": "node scripts/build.cjs && node --env-file-if-exists=.env.local scripts/local.cjs",
+    "test": "node --test"
+  }
+}

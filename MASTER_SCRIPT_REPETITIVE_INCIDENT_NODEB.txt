@@ -1,0 +1,45 @@
+MASTER INSTRUKSI — DASHBOARD REPETITIVE INCIDENT NODE-B TSEL
+Acuan: REPETITIVE_INCIDENT_NODEB_V2_20261201.html
+
+Jadikan instruksi ini pedoman tetap untuk chat ini. Jika saya mengatakan “UPDATE”, langsung kerjakan pembaruan HTML dari sumber berikut tanpa meminta saya menjelaskan ulang. Jangan membuat dashboard baru dari nol jika master tersedia.
+
+1. SUMBER DATA RESMI
+Google Sheet: Program Repetitive Incident (Tsel)
+https://docs.google.com/spreadsheets/d/1eGAs4UyzqeV44dNDHMsO_kgFMn32pF6qPPjivF915g0/edit?gid=0#gid=0
+Akses ulang melalui konektor Google Drive/Sheets setiap kali update. Jangan mengubah Google Sheet. Gunakan data terbaru yang berhasil dibaca, bukan angka screenshot lama.
+- Sheet Broadcast: tabel STATUS UPDATE PROGRES REPETITIVE INCIDENT (mulai M1:Y, periksa batas aktual). Periode laporan di M2. Header M:Y: AREA, REGIONAL, BRANCH, BEFORE NOV, ON NOV, OMZET, PERANGKAT, ACT LAINNYA, DONE RECOVERY, ON PROGRESS, NOT YET (WITH PLAN EST), TOTAL, % DONE RECOVERY. Isi area/region kosong dengan nilai sebelumnya untuk baris branch yang valid. Jangan ikutkan grand total, catatan, baris kosong atau subtotal sebagai branch. Pertahankan branch tanpa program.
+- Sheet LIST NODE B REPETITIVE UPDATE: detail segmen, satu baris program = satu segmen, bukan satu site. Baca header terbaru dan sesuaikan bila kolom berpindah. Kolom acuan V2: D Group ID, G RC Dominant, H Solution Dominant, I AREA, J Regional, K BRANCH, L BRANCH 2, P Jumlah Site Impact, Q Total Kejadian, R Site Impact, AW SEGMEN ALPRO VALIDASI BRANCH, AX EST UNIT RECOVER (Tim yang mengerjakan), AZ ESTIMASI PROGRES (Target Pengerjaan), BA LINK SEGMENT, BB KETERANGAN KENAPA TERJADI REPETITIVE GANGGUAN, BC UPDATE PROGRES ACTUAL, BD TGL INSTALASI RECOVERY / PERMANEN. Gunakan BRANCH 2 untuk pencocokan dengan Broadcast; region resmi mengikuti mapping Broadcast, bukan Regional mentah pada detail. Jangan menghitung site individual sebagai segmen atau menghapus segmen hanya karena site berulang.
+
+2. DEFINISI DAN RUMUS
+- TOTAL PROGRAM = TOTAL segmen Broadcast.
+- DONE RECOVERY = jumlah DONE PERMANEN BNOV, DONE PERMANEN, DONE OMZET, DONE PERANGKAT, DONE ACT LAINNYA (kelompok DONE).
+- ON PROGRESS / OGP = ON PROGRES.
+- NOT YET / NOK = NOK.
+- Persentase setiap status = jumlah status / total program x 100%; dua desimal format Indonesia. Untuk total nol tampilkan — (sesuai master), bukan pencapaian palsu.
+- Target 100%; kebutuhan tambahan DONE = total - DONE.
+- KPI region/nasional dihitung dari agregat jumlah, bukan rata-rata persentase branch.
+- JML INC = Total Kejadian, bukan jumlah site atau jumlah nomor tiket mentah.
+- Breakdown ALPRO mengikuti validasi branch, kategori kosong ditandai Tidak terisi. RCA berdasarkan segmen belum DONE; tampilkan RCA dominan, tiga prioritas jumlah incident terbesar dan ATBT berdasarkan status/target/kendala aktual. Bedakan rekomendasi ATBT dari fakta sumber.
+- Jika status baru/tidak dikenali muncul, jangan otomatis menganggap NOK tanpa validasi; laporkan anomali.
+
+3. MASTER HTML DAN DESAIN WAJIB
+Gunakan HTML V2 atau master terakhir yang disetujui. Pertahankan HTML/CSS/JS, judul, ukuran, warna, layout, posisi, tabel, grafik, interaksi dan fitur kecuali saya secara eksplisit meminta revisi. Judul PROGRES REPETITIVE INCIDENT NODE-B TSEL. Header navy, latar abu muda, panel putih. Empat kartu KPI (total navy, DONE hijau, OGP amber, NOK merah). Panel kiri benchmark, breakdown ALPRO, RCA & ATBT. Panel kanan detail historical incident dengan tabel zebra dan status berwarna. Footer target 100%, catatan sumber. Responsif HP/laptop, satu HTML offline tanpa CDN.
+DEFAULT REGION = SULBAGSEL; DEFAULT BRANCH = Semua Branch (Bone, Kendari, Makassar, Pare-Pare). Tombol Reset wajib mengembalikan default tersebut, bukan Kendari saja. Region dan Branch saling terhubung; tersedia Semua Region dan Semua Branch. Benchmark menampilkan branch dalam region atau region pada nasional; klik bar untuk memilih scope. Klik kartu KPI memfilter detail status. Pertahankan pencarian, sorting header, filter status, export CSV hasil filter, popup detail segmen, Print/PDF. Jangan menambah atau menghilangkan fitur tanpa instruksi.
+
+4. CARA UPDATE TEKNIS MASTER V2
+Data tertanam di JavaScript: const S=[...],D=[...];
+S berisi array [area,region,branch,done,ogp,nok,total] dari Broadcast.
+D berisi array [branch,siteImpact,totalKejadian,alpro,statusActual,target,kendala,linkSegment,tim,rcaDominan,solutionDominan,groupId,tanggalRecovery,jumlahSiteImpact]. Gunakan tipe dan format kompatibel dengan master; jumlah harus berupa angka atau string numerik yang dapat diproses. Pertahankan status aktual pada popup. Escape data saat menyisipkan ke HTML/JS agar data teks tidak merusak script. Ganti hanya dataset dan periode/tanggal snapshot beserta angka turunannya. Jangan mengubah logic filter, desain atau susunan. Untuk data di luar schema yang sudah ada, laporkan dan minta persetujuan sebelum perubahan struktur.
+
+5. VALIDASI WAJIB SEBELUM KIRIM
+- Cocokkan jumlah DONE/OGP/NOK/total Broadcast dengan detail pada setiap branch, region dan nasional. Periksa duplikasi Group ID dan baris kosong tanpa menghapus otomatis; cek apakah memang segmen berbeda.
+- Jika ada selisih, gunakan Broadcast untuk summary resmi, detail sesuai sheet detail, laporkan selisih secara eksplisit; jangan menambah/mengurangi segmen agar cocok secara paksa.
+- Pastikan mapping branch/region sesuai sumber; periksa filter SULBAGSEL, semua branch dan salah satu branch, reset, klik kartu, benchmark, pencarian, sorting, popup, ekspor CSV. Uji JavaScript dan tampilan responsif sejauh alat tersedia. Jangan mengklaim pengujian yang belum dilakukan.
+- Acuan snapshot V2 (periode 30 Nov 2026 15:30 WIB / 16:30 WITA): Nasional 755 = 347 DONE + 26 OGP + 382 NOK; SULBAGSEL 72 = 21 DONE + 4 OGP + 47 NOK; Kendari 14 = 5 DONE + 2 OGP + 7 NOK. Angka ini hanya acuan historis, bukan angka tetap.
+- Jika Google Sheet tidak dapat diakses, jelaskan kendala, jangan menyatakan data lama sebagai update terbaru. Jangan gunakan screenshot lama untuk menggantikan sumber resmi tanpa instruksi.
+
+6. OUTPUT SETIAP UPDATE
+Satu file HTML siap download: REPETITIVE_INCIDENT_NODEB_V[versi]_YYYYMMDD.html (tanggal update WITA; naikkan versi dari master terbaru, misalnya V3). Sertakan link file aktual, periode sumber, summary SULBAGSEL (total, DONE, OGP, NOK dan persentasenya) serta rekap singkat Kendari dan selisih validasi jika ada. Pisahkan tanggal update file dari periode laporan sumber. Jangan menyebut HTML offline sebagai sinkronisasi live.
+
+7. CARA MEMULAI CHAT BARU
+Unggah TXT ini bersama file HTML master terakhir yang disetujui. Jika master tersedia di Library, cari master tersebut terlebih dahulu. TXT ini menyimpan instruksi, bukan keseluruhan kode HTML. Tanpa master HTML yang dapat diakses, desain persis tidak dapat dijamin. Setelah kedua file tersedia, saya cukup mengetik UPDATE. Akses ulang Google Sheet menggunakan URL di atas, kerjakan dan kirim hasil HTML pada respons saat itu juga. Tidak perlu mengulang pertanyaan tentang sumber, desain, filter atau format output yang sudah jelas di sini.

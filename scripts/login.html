@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Masuk | Dashboard NODE-B TSEL</title>
+  <style>
+    *{box-sizing:border-box}
+    body{min-height:100vh;margin:0;padding:20px;display:grid;place-items:center;background:#eef2f6;color:#173247;font:16px Arial,sans-serif}
+    main{width:min(100%,440px);background:white;border-radius:8px;overflow:hidden;box-shadow:0 6px 24px #112f461a}
+    header{background:#112f46;color:white;padding:24px}h1{font-size:22px;margin:0 0 8px}header p{margin:0;color:#d5e5ef}
+    form{padding:24px}label{display:block;margin-bottom:8px;font-weight:bold}
+    input,button{width:100%;padding:12px;border:1px solid #ccd7e0;border-radius:5px;font:inherit}
+    input+label{margin-top:14px}
+    button{margin-top:12px;background:#112f46;color:white;font-weight:bold;cursor:pointer}
+    button:disabled{opacity:.65;cursor:wait}#error{color:#b71e25;margin-bottom:0}#error:empty{display:none}
+  </style>
+  <script src="/login.js" defer></script>
+</head>
+<body>
+  <main>
+    <header><h1>Masuk ke Dashboard</h1><p>Repetitive Incident NODE-B TSEL</p></header>
+    <form id="login" method="post">
+      <label for="username">Username</label>
+      <input id="username" autocomplete="username" maxlength="128" required>
+      <label for="password">Sandi</label>
+      <input id="password" type="password" autocomplete="current-password" maxlength="256" required>
+      <button type="submit">Masuk</button>
+      <p id="error" role="alert"></p>
+    </form>
+    <noscript>Aktifkan JavaScript untuk masuk.</noscript>
+  </main>
+</body>
+</html>
