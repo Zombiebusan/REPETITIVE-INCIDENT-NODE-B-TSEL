@@ -9,6 +9,7 @@ const files = new Map([
   ['/', ['index.html', 'text/html; charset=utf-8']],
   ['/index.html', ['index.html', 'text/html; charset=utf-8']],
   ['/live.js', ['live.js', 'text/javascript; charset=utf-8']],
+  ['/roadmap.js', ['roadmap.js', 'text/javascript; charset=utf-8']],
   ['/login.html', ['login.html', 'text/html; charset=utf-8']],
   ['/login.js', ['login.js', 'text/javascript; charset=utf-8']]
 ]);

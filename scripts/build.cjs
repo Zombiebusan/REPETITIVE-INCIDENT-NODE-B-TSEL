@@ -20,41 +20,91 @@ replace(/<small>[^<]+<\/small>/, '<small id="report-period">Memuat periode lapor
 replace('<span id="scope"', '<button id="logout" type="button">Keluar</button><span id="scope"');
 replace('</style></head><body>', 'body[data-loading] .filters,body[data-loading] .cards,body[data-loading] .layout{display:none}</style></head><body data-loading>');
 replace('</style>', `
-.branch-summary{display:flex;flex-direction:column}
-.branch-summary>p{margin:0 0 12px}
-.branch-scroll{flex:1;overflow:auto}
-.branch-scroll:has(tbody tr:nth-child(5)){max-height:650px}
-.branch-table{width:100%;height:100%;min-width:520px;table-layout:fixed;font-size:clamp(14px,1.45vw,25px)}
-.branch-table :is(th,td){border:1px solid #263746;padding:clamp(8px,1vw,16px);text-align:center;vertical-align:middle}
-.branch-table thead th{background:#203e5c;cursor:default}
-.branch-table th:first-child{width:19%}
-.branch-table th:last-child{width:23%}
-.branch-table tbody th{background:transparent;color:inherit;position:static;text-align:left;cursor:default;overflow-wrap:anywhere}
-.branch-table tbody tr{background:#fff}
-.branch-table tbody tr:hover,.branch-table tbody tr.selected{background:#e5eff7}
-.detail-panel{grid-column:1/-1}
-@media print{.layout{grid-template-columns:minmax(0,30%) minmax(0,1fr)}.branch-summary .branch-scroll{max-height:none;overflow:visible}.branch-table{min-width:0;height:auto;font-size:11px}.branch-table :is(th,td){padding:5px}}
+.cards{grid-template-columns:repeat(5,minmax(0,1fr))}
+.layout{grid-template-columns:minmax(330px,34%) minmax(0,1fr)}
+.panel{padding:14px}.layout h3{margin:13px 0 7px}
+.orange{color:#a95405}
+.branch-scroll,.alpro-scroll{overflow:auto}
+.branch-scroll{max-height:280px}
+.branch-table th,.branch-table td,#alpro th,#alpro td{padding:5px 6px;white-space:nowrap}
+.branch-table th{cursor:default}
+.branch-table tbody th,.branch-table tfoot th{position:static;background:transparent;color:inherit}
+.branch-table tfoot,.branch-table tr.selected{background:#dbe7ef;font-weight:bold}
+.branch-table :is(td,th):not(:first-child){text-align:right}
+.branch-table tfoot td{font-weight:bold}
+.barrow{margin:7px 0}
+.fill.bench-high{background:#16834d}.fill.bench-mid{background:#c98a1a}.fill.bench-low{background:#b71e25}
+.bench-key span{white-space:nowrap;margin-right:8px}
+.roadmap{background:#f6f8fa;border:1px solid #dce5ec;padding:10px;margin-bottom:12px}
+.roadmap h2{font-size:16px;margin:0 0 9px}
+.road-scroll{overflow:auto}
+.road-track{display:flex;min-width:max-content}
+.milestone{flex:1;display:grid;min-width:76px;gap:4px;justify-items:center;border:0;border-radius:0;background:transparent;padding:3px 4px 6px;font-size:11px;white-space:nowrap}
+.milestone[aria-pressed="true"]{background:#dcebf8}
+.milestone.no-week{border-left:1px dashed #b8c9d6}
+.road-line{display:grid;place-items:center;width:calc(100% + 8px);height:18px;background:linear-gradient(#b5c9d8,#b5c9d8) center/100% 2px no-repeat}
+.road-dot{width:13px;height:13px;border:2px solid white;border-radius:50%;background:#2e668e;box-shadow:0 0 0 1px #acc0d0}
+.past .road-dot{background:#b56b1c}.no-week .road-dot{background:#7b8e9d}
+.roadmap-note{margin:8px 0 0}
+@media (max-width:900px){.layout{grid-template-columns:1fr}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media print{.layout{grid-template-columns:minmax(0,34%) minmax(0,1fr)}.branch-scroll,.road-scroll{max-height:none;overflow:visible}.road-track{min-width:0;flex-wrap:wrap}.milestone{min-width:55px}.cards{grid-template-columns:repeat(5,minmax(0,1fr))}}
 </style>`);
-replace('</p></section><section class="panel"><h2 id="detailTitle">', `</p></section>
-<section class="panel branch-summary" aria-labelledby="branch-summary-title"><h2 id="branch-summary-title">RINGKASAN PER BRANCH</h2><p id="branch-summary-scope" class="muted"></p><div class="branch-scroll"><table class="branch-table" aria-labelledby="branch-summary-title"><thead><tr><th scope="col">BRANCH</th><th scope="col">TOTAL</th><th scope="col">DONE</th><th scope="col">OGP</th><th scope="col">NOT YET</th><th scope="col">% DONE RECOVERY</th></tr></thead><tbody id="branch-summary"></tbody></table></div></section>
-<section class="panel detail-panel"><h2 id="detailTitle">`);
+replace('<h3>BREAKDOWN ALPRO</h3>', `<h3 id="branch-summary-title">SUMMARY BRANCH</h3><div class="branch-scroll"><table class="branch-table" aria-labelledby="branch-summary-title"><thead><tr><th scope="col">Branch</th><th scope="col">Total</th><th scope="col">DONE</th><th scope="col">OGP</th><th scope="col">NOK</th><th scope="col">RESCHEDULE</th></tr></thead><tbody id="branch-summary"></tbody><tfoot id="branch-total"></tfoot></table></div><h3>BREAKDOWN ALPRO</h3>`);
+replace('<table id="alpro">', '<div class="alpro-scroll"><table id="alpro">');
+replace('<th>NOK</th></tr></thead><tbody></tbody></table>', '<th>NOK</th><th>RESCHEDULE</th></tr></thead><tbody></tbody></table></div>');
+replace('<h2 id="detailTitle">', `<section class="roadmap" aria-labelledby="roadmap-title"><h2 id="roadmap-title">ROADMAP PERMANEN | PER WEEK</h2><div class="road-scroll"><div id="roadmap" class="road-track"></div></div><p id="roadmap-note" class="muted roadmap-note"></p></section><h2 id="detailTitle">`);
+replace('<option>NOK</option>', '<option>NOK</option><option>RESCHEDULE</option>');
 replace('<div class="cards" id="cards">', '<p id="sync-state" class="muted" role="status">Menghubungkan ke Google Sheets…</p><details id="sync-warnings" hidden><summary>Catatan validasi data</summary><ul id="sync-warning-list"></ul></details><div class="cards" id="cards">');
 replace('Snapshot offline, bukan sinkronisasi live.', 'Sinkronisasi setiap 60 detik saat dashboard terbuka.');
 replace('/edit" target="_blank"', '/edit?gid=699973240#gid=699973240" target="_blank" rel="noopener noreferrer"');
-replace(/const stat=x=>[^;]+;/, "const stat=x=>liveStatusGroups.get(String(x[4]).trim().replace(/\\s+/g,' ').toUpperCase())||'Tidak dikenal';");
-replace("s==='OGP'?'amber':'red'", "s==='OGP'?'amber':s==='NOK'?'red':'muted'");
+replace(/const stat=x=>[^;]+;/, `
+const rawStatus=x=>liveStatusGroups.get(String(x[4]).trim().replace(/\\s+/g,' ').toUpperCase())||'Tidak dikenal';
+const displayStatuses=['DONE','OGP','NOK','RESCHEDULE'];
+let roadmapReport=null, selectedMilestone='', roadmapScope='', rowPlans=new Map();
+const getPlan=x=>rowPlans.get(x);
+const stat=x=>Roadmap.status(rawStatus(x),getPlan(x));`);
+replace("s==='OGP'?'amber':'red'", "s==='OGP'?'amber':s==='NOK'?'red':s==='RESCHEDULE'?'orange':'muted'");
 replace('let open=d.filter(x=>stat(x)!==\'DONE\'),rc={};', 'let open=d.filter(x=>stat(x)!==\'DONE\'),rc=Object.create(null);');
 replace('d=D.filter(x=>names.has(x[0]))', 'd=!r&&!b?D:D.filter(x=>names.has(x[0]))');
-replace("let bench=r?reg:", `$('branch-summary-scope').textContent=(r||'NASIONAL')+' · '+reg.length+' branch · Sumber: Broadcast';
-const branchOrder=new Map(['MAKASSAR','BONE','PARE-PARE','KENDARI'].map((name,i)=>[name,i]));
-const branchRows=r==='SULBAGSEL'?[...reg].sort((a,b)=>(branchOrder.get(a[2])??Infinity)-(branchOrder.get(b[2])??Infinity)):reg;
-$('branch-summary').innerHTML=branchRows.map(([,,branch,done,ogp,nok,total])=>\`<tr class="\${branch===b?'selected':''}"><th scope="row">\${esc(branch)}</th><td>\${total}</td><td>\${done}</td><td>\${ogp}</td><td>\${nok}</td><td>\${pct(done,total)}</td></tr>\`).join('')||'<tr><td colspan="6" class="muted">Tidak ada branch untuk region ini.</td></tr>';
-let bench=r?reg:`);
-replace('<li>ATBT: percepat', '<li>Rekomendasi ATBT: percepat');
+replace("let [done,ogp,nok,total]=", `
+const currentScope=JSON.stringify([r,b]);
+if(currentScope!==roadmapScope){selectedMilestone='';roadmapScope=currentScope}
+roadmapReport=Roadmap.reportDate($('report-period').textContent);
+rowPlans=new Map(D.map(row=>[row,Roadmap.target(row[5],roadmapReport)]));
+const reschedules=new Map();
+for(const row of D){if(stat(row)==='RESCHEDULE')reschedules.set(row[0],(reschedules.get(row[0])||0)+1)}
+const branchReschedule=row=>Math.min(row[5],reschedules.get(row[2])||0);
+const reschedule=s.reduce((acc,row)=>acc+branchReschedule(row),0);
+const totals=reg.reduce((out,row)=>{
+  const re=branchReschedule(row);
+  return [out[0]+row[6],out[1]+row[3],out[2]+row[4],out[3]+row[5]-re,out[4]+re];
+},[0,0,0,0,0]);
+const branchCells=(values,colors=true)=>values.map((v,i)=>\`<td class="\${colors?['','green','amber','red','orange'][i]:''}">\${v}</td>\`).join('');
+$('branch-summary').innerHTML=reg.map(row=>\`<tr class="\${row[2]===b?'selected':''}"><th scope="row">\${esc(row[2])}</th>\${branchCells([row[6],row[3],row[4],row[5]-branchReschedule(row),branchReschedule(row)])}</tr>\`).join('')||'<tr><td colspan="6">Tidak ada branch.</td></tr>';
+$('branch-total').innerHTML=\`<tr><th scope="row">\${esc(r||'NASIONAL')}</th>\${branchCells(totals,false)}</tr>\`;
+const roadmapItems=Roadmap.build(d,rawStatus,getPlan);
+const activeMilestone=roadmapItems.find(item=>item.key===selectedMilestone);
+if(!activeMilestone) selectedMilestone='';
+const road=$('roadmap'), previousScroll=road.parentElement.scrollLeft;
+road.innerHTML=roadmapItems.map(item=>\`<button type="button" class="milestone \${item.overdue?'past':''} \${Number.isFinite(item.order)?'':'no-week'}" data-week="\${esc(item.key)}" aria-pressed="\${item.key===selectedMilestone}"><span>\${esc(item.label)}</span><span class="road-line"><i class="road-dot"></i></span><span>\${Number.isFinite(item.order)?'PLAN':'TOTAL'} \${item.rows.size}</span>\${displayStatuses.filter(k=>k!=='RESCHEDULE'||item.counts.has(k)).map(k=>\`<span class="\${cls(k)}">\${k} \${item.counts.get(k)||0}</span>\`).join('')}\${item.counts.has('Tidak dikenal')?\`<span class="muted">LAINNYA \${item.counts.get('Tidak dikenal')}</span>\`:''}</button>\`).join('')||'<p class="muted">Tidak ada segmen untuk cakupan ini.</p>';
+road.parentElement.scrollLeft=previousScroll;
+road.querySelectorAll('button').forEach(button=>button.onclick=()=>{selectedMilestone=selectedMilestone===button.dataset.week?'':button.dataset.week;render();[...road.querySelectorAll('button')].find(el=>el.dataset.week===button.dataset.week)?.focus({preventScroll:true})});
+$('roadmap-note').textContent='Target dari kolom AZ. NOK lewat minggu laporan = RESCHEDULE; OGP tetap OGP. KPI membagi NOK Broadcast berdasarkan detail yang cocok. '+(activeMilestone?'Detail: '+activeMilestone.label+'. Klik lagi untuk melepas filter.':'Klik minggu untuk memfilter detail.')+(!roadmapReport?' Tanggal laporan tidak terbaca; RESCHEDULE tidak dihitung.':'');
+let [done,ogp,nok,total]=`);
+replace("$('scope').textContent=", "nok-=reschedule;$('scope').textContent=");
+replace("['NOT YET / NOK',nok,pct(nok,total),'red','NOK']", "['NOK',nok,pct(nok,total),'red','NOK'],['RESCHEDULE',reschedule,pct(reschedule,total),'orange','RESCHEDULE']");
+replace('<div id="benchmark"></div>', '<div id="benchmark"></div><div class="bench-key muted"><span class="green">● ≥90%</span><span class="amber">● 80–&lt;90%</span><span class="red">● &lt;80%</span></div>');
+replace('<div class="fill" style=', '<div class="fill ${x[6]&&x[3]/x[6]>=.9?\'bench-high\':x[6]&&x[3]/x[6]>=.8?\'bench-mid\':x[6]?\'bench-low\':\'\'}" style=');
+replace("['DONE','OGP','NOK'].map(k=>", 'displayStatuses.map(k=>');
+replace('<li>ATBT: percepat ${ogp} OGP dan tindak lanjuti ${nok} NOK sesuai target serta kendala di tabel.</li>', '<li>Rekomendasi ATBT: percepat ${ogp} OGP, tindak lanjuti ${nok} NOK, dan jadwalkan ulang ${reschedule} RESCHEDULE sesuai kendala di tabel.</li>');
+replace("filtered=d.filter(x=>(!f||", "filtered=d.filter(x=>(!activeMilestone||activeMilestone.rows.has(x))&&(!f||");
+replace("$('reset').onclick=()=>{", "$('reset').onclick=()=>{selectedMilestone='';");
+replace("'Jumlah Site Impact'],...filtered];", "'Jumlah Site Impact','Status Dashboard'],...filtered.map(row=>[...row,stat(row)])];");
+replace('<script>\nlet S=', '<script src="/roadmap.js"></script><script>\nlet S=');
 replace(';render();</script>', ';render();</script>\n<script src="/live.js" defer></script>');
 
 fs.mkdirSync(output, { recursive: true });
 fs.writeFileSync(path.join(output, 'index.html'), html);
-for (const file of ['live.js', 'login.html', 'login.js']) {
+for (const file of ['live.js', 'login.html', 'login.js', 'roadmap.js']) {
   fs.copyFileSync(path.join(__dirname, file), path.join(output, file));
 }
