@@ -34,11 +34,11 @@ test('parser preserves commas, quotes, line breaks and empty columns', () => {
 
 test('combines live tabs and reports mismatches without discarding segments', async () => {
   const { S, D, period, warnings } = await getDashboard(async url => {
-    if (url.searchParams.get('gid') === '699973240') assert.equal(url.searchParams.get('range'), 'M:Y');
+    if (url.searchParams.get('gid') === '699973240') assert.equal(url.searchParams.has('range'), false);
     return mock(url);
   });
   assert.equal(period, 'Periode uji | 10:30 WIB');
-  assert.deepEqual(S, [['PAMASUKA', 'SULBAGSEL', 'BONE', 1, 0, 0, 1], ['PAMASUKA', 'SULBAGSEL', 'KENDARI', 0, 0, 0, 0]]);
+  assert.deepEqual(S, [['PAMASUKA', 'SULBAGSEL', 'BONE', 1, 0, 0, 1, 0], ['PAMASUKA', 'SULBAGSEL', 'KENDARI', 0, 0, 0, 0, 0]]);
   assert.equal(D.length, 2);
   assert.equal(D[0][2], 1234);
   assert.equal(D[0][6], 'kata "uji",\nlanjutan');
@@ -47,6 +47,24 @@ test('combines live tabs and reports mismatches without discarding segments', as
   assert.match(warnings.join('\n'), /Group ID berulang/);
   assert.match(warnings.join('\n'), /Nasional \(Broadcast vs Detail\): TOTAL 1 vs 2/);
   assert.doesNotMatch(warnings.join('\n'), /NOK \d/);
+});
+
+test('locates the shifted Broadcast summary beside a pivot, keeping Kendala separate', async () => {
+  const shifted = [
+    ['PIVOT', '', '', '', 'STATUS UPDATE'],
+    ['COUNTA', '', '', '', 'Periode 1 Desember 2026 | 15:30 WIB'],
+    ['AREA', 'BRANCH 2', 'NOK', 'Grand Total', 'AREA', 'REGIONAL', 'BRANCH', 'DONE RECOVERY', 'DONE RECOVERY', 'ON PROGRESS', 'KENDALA PROGRESS', 'NOT YET\n (WITH PLAN EST)', 'TOTAL'],
+    ['', '', '', '', 'PAMASUKA', 'SULBAGSEL', 'BONE', '', '1', '', '1', '', '2'],
+    ['Grand Total', '', '', '2'],
+    ['', '', '', '', 'Grand Total', '', '', '', '1', '', '1', '', '2']
+  ];
+  const details = [detail[0], ['G1', 'BONE', 'A', '1', '', 'DONE REROUTE'], ['G2', 'BONE', 'B', '1', '', 'KENDALA']];
+  const result = await getDashboard(async url => new Response(csv(url.searchParams.get('gid') === '0' ? details : shifted), {
+    headers: { 'content-type': 'text/csv' }
+  }));
+  assert.deepEqual(result.S, [['PAMASUKA', 'SULBAGSEL', 'BONE', 1, 0, 0, 2, 1]]);
+  assert.equal(result.period, 'Periode 1 Desember 2026 | 15:30 WIB');
+  assert.deepEqual(result.warnings, []);
 });
 
 test('rejects non-CSV responses instead of displaying stale data as live', async () => {

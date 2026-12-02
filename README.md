@@ -25,7 +25,7 @@ Sesi ditandatangani server dan berlaku 8 jam, dengan cookie HttpOnly, SameSite d
 
 ## Cara kerja dan uji
 
-- `api/dashboard.js` membaca dua tab melalui server Vercel: **Broadcast** (`gid=699973240`, kolom M:Y) untuk KPI resmi dan **LIST NODE B REPETITIVE UPDATE** (`gid=0`) untuk detail.
+- `api/dashboard.js` membaca dua tab melalui server Vercel: **Broadcast** (`gid=699973240`, kolom dicari berdasarkan header) untuk KPI resmi dan **LIST NODE B REPETITIVE UPDATE** (`gid=0`) untuk detail. KENDALA dipisahkan dari NOK; DONE REROUTE masuk kategori DONE di detail. Selisih antar-tab tetap dicatat.
 - Laman mengambil data saat dibuka, mengecek ulang setiap 60 detik saat terlihat, dan mengecek lagi saat tab kembali aktif. Perubahan muncul setelah tersedia di ekspor Google Sheets; tidak perlu deploy ulang. Jika sumber gagal saat laman sudah terbuka, data terakhir tetap ditampilkan dan ditandai. Pada kunjungan pertama yang gagal, tidak ada snapshot lama yang ditampilkan.
 - Roadmap menggunakan target mingguan dari kolom AZ tab detail. Target tanpa tahun ditafsirkan relatif ke periode Broadcast (misalnya JAN setelah laporan DES berarti tahun berikutnya). Minggu 1–3 berakhir tanggal 7, 14, dan 21; W4 mencakup sisa bulan. NOK yang lewat target ditampilkan sebagai RESCHEDULE; OGP tidak berubah. KPI membagi jumlah NOK Broadcast menggunakan segmen detail yang cocok per branch, maksimal sebesar NOK Broadcast. Klik minggu untuk menyaring detail.
 - Jalankan `npm start`, lalu buka `http://127.0.0.1:3000` untuk menguji UI dan API dengan Google Sheets asli. Tidak perlu memasang Vercel CLI atau menjalankan `npm install`. Jika port sudah dipakai, gunakan `npm start -- 3001`.

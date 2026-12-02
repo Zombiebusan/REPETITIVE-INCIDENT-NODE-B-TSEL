@@ -21,9 +21,11 @@ replace('<span id="scope"', '<button id="logout" type="button">Keluar</button><s
 replace('</style></head><body>', 'body[data-loading] .filters,body[data-loading] .cards,body[data-loading] .layout{display:none}</style></head><body data-loading>');
 replace('</style>', `
 .cards{grid-template-columns:repeat(5,minmax(0,1fr))}
+.cards.has-kendala{grid-template-columns:repeat(6,minmax(0,1fr))}
 .layout{grid-template-columns:minmax(330px,34%) minmax(0,1fr)}
 .panel{padding:14px}.layout h3{margin:13px 0 7px}
 .orange{color:#a95405}
+.purple{color:#753a91}
 .branch-scroll,.alpro-scroll{overflow:auto}
 .branch-scroll{max-height:280px}
 .branch-table th,.branch-table td,#alpro th,#alpro td{padding:5px 6px;white-space:nowrap}
@@ -46,24 +48,24 @@ replace('</style>', `
 .road-dot{width:13px;height:13px;border:2px solid white;border-radius:50%;background:#2e668e;box-shadow:0 0 0 1px #acc0d0}
 .past .road-dot{background:#b56b1c}.no-week .road-dot{background:#7b8e9d}
 .roadmap-note{margin:8px 0 0}
-@media (max-width:900px){.layout{grid-template-columns:1fr}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media print{.layout{grid-template-columns:minmax(0,34%) minmax(0,1fr)}.branch-scroll,.road-scroll{max-height:none;overflow:visible}.road-track{min-width:0;flex-wrap:wrap}.milestone{min-width:55px}.cards{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media (max-width:900px){.layout{grid-template-columns:1fr}.cards,.cards.has-kendala{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media print{.layout{grid-template-columns:minmax(0,34%) minmax(0,1fr)}.branch-scroll,.road-scroll{max-height:none;overflow:visible}.road-track{min-width:0;flex-wrap:wrap}.milestone{min-width:55px}}
 </style>`);
-replace('<h3>BREAKDOWN ALPRO</h3>', `<h3 id="branch-summary-title">SUMMARY BRANCH</h3><div class="branch-scroll"><table class="branch-table" aria-labelledby="branch-summary-title"><thead><tr><th scope="col">Branch</th><th scope="col">Total</th><th scope="col">DONE</th><th scope="col">OGP</th><th scope="col">NOK</th><th scope="col">RESCHEDULE</th></tr></thead><tbody id="branch-summary"></tbody><tfoot id="branch-total"></tfoot></table></div><h3>BREAKDOWN ALPRO</h3>`);
+replace('<h3>BREAKDOWN ALPRO</h3>', `<h3 id="branch-summary-title">SUMMARY BRANCH</h3><div class="branch-scroll"><table class="branch-table" aria-labelledby="branch-summary-title"><thead><tr><th scope="col">Branch</th><th scope="col">Total</th><th scope="col">DONE</th><th scope="col">OGP</th><th scope="col">NOK</th><th scope="col">RESCHEDULE</th><th scope="col">KENDALA</th></tr></thead><tbody id="branch-summary"></tbody><tfoot id="branch-total"></tfoot></table></div><h3>BREAKDOWN ALPRO</h3>`);
 replace('<table id="alpro">', '<div class="alpro-scroll"><table id="alpro">');
-replace('<th>NOK</th></tr></thead><tbody></tbody></table>', '<th>NOK</th><th>RESCHEDULE</th></tr></thead><tbody></tbody></table></div>');
+replace('<th>NOK</th></tr></thead><tbody></tbody></table>', '<th>NOK</th><th>RESCHEDULE</th><th>KENDALA</th></tr></thead><tbody></tbody></table></div>');
 replace('<h2 id="detailTitle">', `<section class="roadmap" aria-labelledby="roadmap-title"><h2 id="roadmap-title">ROADMAP PERMANEN | PER WEEK</h2><div class="road-scroll"><div id="roadmap" class="road-track"></div></div><p id="roadmap-note" class="muted roadmap-note"></p></section><h2 id="detailTitle">`);
-replace('<option>NOK</option>', '<option>NOK</option><option>RESCHEDULE</option>');
+replace('<option>NOK</option>', '<option>NOK</option><option>RESCHEDULE</option><option>KENDALA</option>');
 replace('<div class="cards" id="cards">', '<p id="sync-state" class="muted" role="status">Menghubungkan ke Google Sheets…</p><details id="sync-warnings" hidden><summary>Catatan validasi data</summary><ul id="sync-warning-list"></ul></details><div class="cards" id="cards">');
 replace('Snapshot offline, bukan sinkronisasi live.', 'Sinkronisasi setiap 60 detik saat dashboard terbuka.');
 replace('/edit" target="_blank"', '/edit?gid=699973240#gid=699973240" target="_blank" rel="noopener noreferrer"');
 replace(/const stat=x=>[^;]+;/, `
 const rawStatus=x=>liveStatusGroups.get(String(x[4]).trim().replace(/\\s+/g,' ').toUpperCase())||'Tidak dikenal';
-const displayStatuses=['DONE','OGP','NOK','RESCHEDULE'];
+const displayStatuses=['DONE','OGP','NOK','RESCHEDULE','KENDALA'];
 let roadmapReport=null, selectedMilestone='', roadmapScope='', rowPlans=new Map();
 const getPlan=x=>rowPlans.get(x);
 const stat=x=>Roadmap.status(rawStatus(x),getPlan(x));`);
-replace("s==='OGP'?'amber':'red'", "s==='OGP'?'amber':s==='NOK'?'red':s==='RESCHEDULE'?'orange':'muted'");
+replace("s==='OGP'?'amber':'red'", "s==='OGP'?'amber':s==='NOK'?'red':s==='RESCHEDULE'?'orange':s==='KENDALA'?'purple':'muted'");
 replace('let open=d.filter(x=>stat(x)!==\'DONE\'),rc={};', 'let open=d.filter(x=>stat(x)!==\'DONE\'),rc=Object.create(null);');
 replace('d=D.filter(x=>names.has(x[0]))', 'd=!r&&!b?D:D.filter(x=>names.has(x[0]))');
 replace("let [done,ogp,nok,total]=", `
@@ -75,24 +77,26 @@ const reschedules=new Map();
 for(const row of D){if(stat(row)==='RESCHEDULE')reschedules.set(row[0],(reschedules.get(row[0])||0)+1)}
 const branchReschedule=row=>Math.min(row[5],reschedules.get(row[2])||0);
 const reschedule=s.reduce((acc,row)=>acc+branchReschedule(row),0);
+const kendala=s.reduce((acc,row)=>acc+(row[7]||0),0);
+$('cards').classList.toggle('has-kendala',kendala>0);
 const totals=reg.reduce((out,row)=>{
   const re=branchReschedule(row);
-  return [out[0]+row[6],out[1]+row[3],out[2]+row[4],out[3]+row[5]-re,out[4]+re];
-},[0,0,0,0,0]);
-const branchCells=(values,colors=true)=>values.map((v,i)=>\`<td class="\${colors?['','green','amber','red','orange'][i]:''}">\${v}</td>\`).join('');
-$('branch-summary').innerHTML=reg.map(row=>\`<tr class="\${row[2]===b?'selected':''}"><th scope="row">\${esc(row[2])}</th>\${branchCells([row[6],row[3],row[4],row[5]-branchReschedule(row),branchReschedule(row)])}</tr>\`).join('')||'<tr><td colspan="6">Tidak ada branch.</td></tr>';
+  return [out[0]+row[6],out[1]+row[3],out[2]+row[4],out[3]+row[5]-re,out[4]+re,out[5]+(row[7]||0)];
+},[0,0,0,0,0,0]);
+const branchCells=(values,colors=true)=>values.map((v,i)=>\`<td class="\${colors?['','green','amber','red','orange','purple'][i]:''}">\${v}</td>\`).join('');
+$('branch-summary').innerHTML=reg.map(row=>\`<tr class="\${row[2]===b?'selected':''}"><th scope="row">\${esc(row[2])}</th>\${branchCells([row[6],row[3],row[4],row[5]-branchReschedule(row),branchReschedule(row),row[7]||0])}</tr>\`).join('')||'<tr><td colspan="7">Tidak ada branch.</td></tr>';
 $('branch-total').innerHTML=\`<tr><th scope="row">\${esc(r||'NASIONAL')}</th>\${branchCells(totals,false)}</tr>\`;
 const roadmapItems=Roadmap.build(d,rawStatus,getPlan);
 const activeMilestone=roadmapItems.find(item=>item.key===selectedMilestone);
 if(!activeMilestone) selectedMilestone='';
 const road=$('roadmap'), previousScroll=road.parentElement.scrollLeft;
-road.innerHTML=roadmapItems.map(item=>\`<button type="button" class="milestone \${item.overdue?'past':''} \${Number.isFinite(item.order)?'':'no-week'}" data-week="\${esc(item.key)}" aria-pressed="\${item.key===selectedMilestone}"><span>\${esc(item.label)}</span><span class="road-line"><i class="road-dot"></i></span><span>\${Number.isFinite(item.order)?'PLAN':'TOTAL'} \${item.rows.size}</span>\${displayStatuses.filter(k=>k!=='RESCHEDULE'||item.counts.has(k)).map(k=>\`<span class="\${cls(k)}">\${k} \${item.counts.get(k)||0}</span>\`).join('')}\${item.counts.has('Tidak dikenal')?\`<span class="muted">LAINNYA \${item.counts.get('Tidak dikenal')}</span>\`:''}</button>\`).join('')||'<p class="muted">Tidak ada segmen untuk cakupan ini.</p>';
+road.innerHTML=roadmapItems.map(item=>\`<button type="button" class="milestone \${item.overdue?'past':''} \${Number.isFinite(item.order)?'':'no-week'}" data-week="\${esc(item.key)}" aria-pressed="\${item.key===selectedMilestone}"><span>\${esc(item.label)}</span><span class="road-line"><i class="road-dot"></i></span><span>\${Number.isFinite(item.order)?'PLAN':'TOTAL'} \${item.rows.size}</span>\${displayStatuses.filter(k=>k==='DONE'||k==='OGP'||k==='NOK'||item.counts.has(k)).map(k=>\`<span class="\${cls(k)}">\${k} \${item.counts.get(k)||0}</span>\`).join('')}\${item.counts.has('Tidak dikenal')?\`<span class="muted">LAINNYA \${item.counts.get('Tidak dikenal')}</span>\`:''}</button>\`).join('')||'<p class="muted">Tidak ada segmen untuk cakupan ini.</p>';
 road.parentElement.scrollLeft=previousScroll;
 road.querySelectorAll('button').forEach(button=>button.onclick=()=>{selectedMilestone=selectedMilestone===button.dataset.week?'':button.dataset.week;render();[...road.querySelectorAll('button')].find(el=>el.dataset.week===button.dataset.week)?.focus({preventScroll:true})});
 $('roadmap-note').textContent='Target dari kolom AZ. NOK lewat minggu laporan = RESCHEDULE; OGP tetap OGP. KPI membagi NOK Broadcast berdasarkan detail yang cocok. '+(activeMilestone?'Detail: '+activeMilestone.label+'. Klik lagi untuk melepas filter.':'Klik minggu untuk memfilter detail.')+(!roadmapReport?' Tanggal laporan tidak terbaca; RESCHEDULE tidak dihitung.':'');
 let [done,ogp,nok,total]=`);
 replace("$('scope').textContent=", "nok-=reschedule;$('scope').textContent=");
-replace("['NOT YET / NOK',nok,pct(nok,total),'red','NOK']", "['NOK',nok,pct(nok,total),'red','NOK'],['RESCHEDULE',reschedule,pct(reschedule,total),'orange','RESCHEDULE']");
+replace("['NOT YET / NOK',nok,pct(nok,total),'red','NOK']", "['NOK',nok,pct(nok,total),'red','NOK'],['RESCHEDULE',reschedule,pct(reschedule,total),'orange','RESCHEDULE'],...(kendala?[['KENDALA',kendala,pct(kendala,total),'purple','KENDALA']]:[])");
 replace('<div id="benchmark"></div>', '<div id="benchmark"></div><div class="bench-key muted"><span class="green">● ≥90%</span><span class="amber">● 80–&lt;90%</span><span class="red">● &lt;80%</span></div>');
 replace('<div class="fill" style=', '<div class="fill ${x[6]&&x[3]/x[6]>=.9?\'bench-high\':x[6]&&x[3]/x[6]>=.8?\'bench-mid\':x[6]?\'bench-low\':\'\'}" style=');
 replace("['DONE','OGP','NOK'].map(k=>", 'displayStatuses.map(k=>');
