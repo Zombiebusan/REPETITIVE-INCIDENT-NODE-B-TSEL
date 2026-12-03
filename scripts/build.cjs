@@ -48,13 +48,17 @@ replace('</style>', `
 .road-dot{width:13px;height:13px;border:2px solid white;border-radius:50%;background:#2e668e;box-shadow:0 0 0 1px #acc0d0}
 .past .road-dot{background:#b56b1c}.no-week .road-dot{background:#7b8e9d}
 .roadmap-note{margin:8px 0 0}
+.incident-scroll{max-height:clamp(190px,32vh,360px);overflow:auto;overscroll-behavior-y:contain}
+.incident-scroll th{z-index:1}
+.incident-scroll:focus-visible{outline:2px solid #2e668e;outline-offset:2px}
 @media (max-width:900px){.layout{grid-template-columns:1fr}.cards,.cards.has-kendala{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media print{.layout{grid-template-columns:minmax(0,34%) minmax(0,1fr)}.branch-scroll,.road-scroll{max-height:none;overflow:visible}.road-track{min-width:0;flex-wrap:wrap}.milestone{min-width:55px}}
+@media print{.layout{grid-template-columns:minmax(0,34%) minmax(0,1fr)}.branch-scroll,.road-scroll,.incident-scroll{max-height:none;overflow:visible}.road-track{min-width:0;flex-wrap:wrap}.milestone{min-width:55px}}
 </style>`);
 replace('<h3>BREAKDOWN ALPRO</h3>', `<h3 id="branch-summary-title">SUMMARY BRANCH</h3><div class="branch-scroll"><table class="branch-table" aria-labelledby="branch-summary-title"><thead><tr><th scope="col">Branch</th><th scope="col">Total</th><th scope="col">DONE</th><th scope="col">OGP</th><th scope="col">NOK</th><th scope="col">RESCHEDULE</th><th scope="col">KENDALA</th></tr></thead><tbody id="branch-summary"></tbody><tfoot id="branch-total"></tfoot></table></div><h3>BREAKDOWN ALPRO</h3>`);
 replace('<table id="alpro">', '<div class="alpro-scroll"><table id="alpro">');
 replace('<th>NOK</th></tr></thead><tbody></tbody></table>', '<th>NOK</th><th>RESCHEDULE</th><th>KENDALA</th></tr></thead><tbody></tbody></table></div>');
 replace('<h2 id="detailTitle">', `<section class="roadmap" aria-labelledby="roadmap-title"><h2 id="roadmap-title">ROADMAP PERMANEN | PER WEEK</h2><div class="road-scroll"><div id="roadmap" class="road-track"></div></div><p id="roadmap-note" class="muted roadmap-note"></p></section><h2 id="detailTitle">`);
+replace('<div class="scroll"><table><thead><tr id="heads">', '<div class="scroll incident-scroll" role="region" aria-labelledby="detailTitle" tabindex="0"><table><thead><tr id="heads">');
 replace('<option>NOK</option>', '<option>NOK</option><option>RESCHEDULE</option><option>KENDALA</option>');
 replace('<div class="cards" id="cards">', '<p id="sync-state" class="muted" role="status">Menghubungkan ke Google Sheets…</p><details id="sync-warnings" hidden><summary>Catatan validasi data</summary><ul id="sync-warning-list"></ul></details><div class="cards" id="cards">');
 replace('Snapshot offline, bukan sinkronisasi live.', 'Sinkronisasi setiap 60 detik saat dashboard terbuka.');
