@@ -70,6 +70,15 @@ replace('</style>', `
   .kpi{padding:9px 12px}.kpi h3{margin-bottom:4px}.kpi b{font-size:38px}
   .layout{flex:1;min-height:0;gap:12px}
   .layout>.panel:first-child{overflow:auto}
+  .layout>.panel:first-child h2{font-size:16px;margin:0 0 8px}
+  .layout>.panel:first-child h3{font-size:14px;margin:9px 0 5px}
+  .layout>.panel:first-child :is(table,.barrow,.rca){font-size:12px}
+  .layout>.panel:first-child :is(.branch-table,#alpro) :is(th,td){padding:3px 5px}
+  .layout>.panel:first-child .barrow{margin:4px 0}
+  .layout>.panel:first-child .track{height:10px}
+  .layout>.panel:first-child .rca{line-height:1.35}
+  .layout>.panel:first-child .muted{font-size:11px;line-height:1.35}
+  .layout>.panel:first-child>p{margin:6px 0 0}
   .layout>.panel:last-child{display:flex;flex-direction:column;overflow:auto}
   .roadmap,#detailTitle,.toolbar,#count,#target{flex:none}
   #detailTitle{margin-bottom:8px}.toolbar{margin-bottom:8px}
