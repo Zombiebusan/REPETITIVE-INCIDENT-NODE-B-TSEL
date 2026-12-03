@@ -3,12 +3,10 @@
   let installed = false;
   let lastPayload = '';
   const state = $('sync-state');
-  const warnings = $('sync-warnings');
   const format = new Intl.DateTimeFormat('id-ID', {
     dateStyle: 'medium', timeStyle: 'medium', timeZone: 'Asia/Jakarta'
   });
   let lastSuccess = '';
-  const available = (select, value) => [...select.options].some(o => o.value === value);
 
   const fullscreen = $('fullscreen');
   if (document.fullscreenEnabled) {
@@ -59,27 +57,7 @@
       const checked = format.format(new Date(data.checkedAt)) + ' WIB';
       const payload = JSON.stringify([data.S, data.D, data.period, data.warnings]);
       if (payload !== lastPayload) {
-        const region = $('region');
-        const branch = $('branch');
-        const selectedRegion = installed ? region.value : 'SULBAGSEL';
-        const selectedBranch = installed ? branch.value : '';
-        // Match V14: Kendala is displayed in OGP, but retained separately by the API.
-        S = data.S.map(([area, region, branch, done, ogp, nok, total, kendala = 0]) =>
-          [area, region, branch, done, ogp + kendala, nok, total]);
-        D = data.D;
-        opt(region, [...new Set(S.map(row => row[1]))].sort(), 'Semua Region', selectedRegion);
-        if (!available(region, selectedRegion)) region.value = '';
-        branches(selectedBranch);
-        if (!available(branch, selectedBranch)) branch.value = '';
-        $('report-period').textContent = data.period;
-        warnings.hidden = !data.warnings.length;
-        $('sync-warning-list').replaceChildren(...data.warnings.map(text => {
-          const li = document.createElement('li');
-          li.textContent = text;
-          return li;
-        }));
-        render();
-        document.body.removeAttribute('data-loading');
+        presentDashboard(data, installed);
         lastPayload = payload;
         installed = true;
       }

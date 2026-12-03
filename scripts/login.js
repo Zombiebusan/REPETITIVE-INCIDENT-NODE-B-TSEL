@@ -16,6 +16,12 @@ form.addEventListener('submit', async event => {
     });
     if (response.ok) {
       password.value = '';
+      if (new URLSearchParams(location.search).get('next') === 'export') {
+        form.hidden = true;
+        document.getElementById('export-ready').hidden = false;
+        location.replace('/export');
+        return;
+      }
       location.replace('/');
       return;
     }

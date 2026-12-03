@@ -3,12 +3,14 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 const dashboard = require('../api/dashboard.js');
 const session = require('../api/session.js');
+const download = require('../api/export.js');
 const { ready } = require('../lib/auth.cjs');
 
 const files = new Map([
   ['/', ['index.html', 'text/html; charset=utf-8']],
   ['/index.html', ['index.html', 'text/html; charset=utf-8']],
   ['/live.js', ['live.js', 'text/javascript; charset=utf-8']],
+  ['/present.js', ['present.js', 'text/javascript; charset=utf-8']],
   ['/roadmap.js', ['roadmap.js', 'text/javascript; charset=utf-8']],
   ['/login.html', ['login.html', 'text/html; charset=utf-8']],
   ['/login.js', ['login.js', 'text/javascript; charset=utf-8']]
@@ -16,6 +18,7 @@ const files = new Map([
 const port = Number(process.argv[2] || 3000);
 const server = http.createServer(async (req, res) => {
   const pathname = req.url.split('?')[0];
+  if (pathname === '/export' || pathname === '/api/export') return download(req, res);
   if (pathname === '/api/dashboard' || pathname === '/api/session') {
     res.status = code => { res.statusCode = code; return res; };
     res.json = value => res.end(JSON.stringify(value));

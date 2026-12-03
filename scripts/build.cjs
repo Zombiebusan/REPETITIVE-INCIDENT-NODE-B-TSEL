@@ -79,10 +79,31 @@ replace('rc={};', 'rc=Object.create(null);');
 replace('hybrid(d);', 'hybrid(d,report);');
 replace('(!roadFilter||roadKey(x)===roadFilter)', '(!activeRoad||activeRoad.rows.has(x))');
 replace("'Jumlah Site Impact'],...filtered.map(x=>x.map((v,i)=>i===4&&stat(x)==='RESCHEDULE'?'RESCHEDULE':v))];", "'Jumlah Site Impact','Status Dashboard'],...filtered.map(x=>[...x,stat(x)])];");
-replace('</script></body></html>', '</script><script src="/live.js" defer></script></body></html>');
+replace('</script></body></html>', '</script><script src="/present.js" defer></script><script src="/live.js" defer></script></body></html>');
 
-fs.mkdirSync(output, { recursive: true });
-fs.writeFileSync(path.join(output, 'index.html'), html);
-for (const file of ['live.js', 'login.html', 'login.js', 'roadmap.js']) {
-  fs.copyFileSync(path.join(__dirname, file), path.join(output, file));
+function exportHtml({ S, D, period, checkedAt, warnings }) {
+  const readScript = file => fs.readFileSync(path.join(__dirname, file), 'utf8');
+  // Prevent sheet text from closing the inert JSON script element.
+  const json = JSON.stringify({ S, D, period, checkedAt, warnings }).replace(/</g, '\\u003c');
+  return html
+    .replace('<script src="/roadmap.js"></script>', () => `<script>${readScript('roadmap.js')}</script>`)
+    .replace('<button id="fullscreen" type="button" hidden>Layar Penuh</button><button id="logout" type="button">Keluar</button>', '')
+    .replace('Sinkronisasi Google Sheets setiap 60 detik saat tab aktif.', 'Salinan offline dari Google Sheets.')
+    .replace('<script src="/present.js" defer></script><script src="/live.js" defer></script>', () =>
+      `<script type="application/json" id="snapshot-data">${json}</script><script>${readScript('present.js')}
+const snapshot=JSON.parse($('snapshot-data').textContent);
+$('sync-state').textContent='Salinan offline · Diambil '+
+  new Intl.DateTimeFormat('id-ID',{dateStyle:'medium',timeStyle:'medium',timeZone:'Asia/Jakarta'}).format(new Date(snapshot.checkedAt))+' WIB.';
+presentDashboard(snapshot);
+</script>`);
 }
+
+if (require.main === module) {
+  fs.mkdirSync(output, { recursive: true });
+  fs.writeFileSync(path.join(output, 'index.html'), html);
+  for (const file of ['live.js', 'present.js', 'login.html', 'login.js', 'roadmap.js']) {
+    fs.copyFileSync(path.join(__dirname, file), path.join(output, file));
+  }
+}
+
+module.exports = { exportHtml };

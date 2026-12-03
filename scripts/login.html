@@ -14,6 +14,7 @@
     input+label{margin-top:14px}
     button{margin-top:12px;background:#112f46;color:white;font-weight:bold;cursor:pointer}
     button:disabled{opacity:.65;cursor:wait}#error{color:#b71e25;margin-bottom:0}#error:empty{display:none}
+    #export-ready{margin:0;padding:24px}
   </style>
   <script src="/login.js" defer></script>
 </head>
@@ -28,6 +29,7 @@
       <button type="submit">Masuk</button>
       <p id="error" role="alert"></p>
     </form>
+    <p id="export-ready" hidden>Login berhasil. <a href="/export">Unduh ulang HTML</a> atau <a href="/">buka dashboard</a>.</p>
     <noscript>Aktifkan JavaScript untuk masuk.</noscript>
   </main>
 </body>

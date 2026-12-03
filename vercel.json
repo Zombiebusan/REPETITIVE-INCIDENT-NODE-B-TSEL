@@ -3,7 +3,14 @@
   "framework": null,
   "buildCommand": "npm run build",
   "outputDirectory": "public",
+  "rewrites": [
+    { "source": "/export", "destination": "/api/export" }
+  ],
   "functions": {
-    "api/dashboard.js": { "maxDuration": 30 }
+    "api/dashboard.js": { "maxDuration": 30 },
+    "api/export.js": {
+      "maxDuration": 30,
+      "includeFiles": "{REPETITIVE_INCIDENT_NODEB_V14_20261203.html,scripts/roadmap.js,scripts/present.js}"
+    }
   }
 }
