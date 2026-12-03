@@ -19,6 +19,9 @@ let S=[],D=[];const liveStatusGroups=new Map(${JSON.stringify([...STATUSES])});c
 replace(/<small>[^<]+<\/small>/, '<small id="report-period">Memuat periode laporan…</small>');
 replace('<span id="scope"', '<button id="logout" type="button">Keluar</button><span id="scope"');
 replace('</style></head><body>', 'body[data-loading] .filters,body[data-loading] .cards,body[data-loading] .layout{display:none}</style></head><body data-loading>');
+replace('<body data-loading><header>', '<body data-loading><div id="dashboard-frame"><header>');
+replace('</footer></main><dialog', '</footer></main></div><dialog');
+replace('<button onclick="window.print()">Print / PDF</button>', '<button id="fullscreen" type="button" hidden>Layar Penuh</button><button onclick="window.print()">Print / PDF</button>');
 replace('</style>', `
 .cards{grid-template-columns:repeat(5,minmax(0,1fr))}
 .cards.has-kendala{grid-template-columns:repeat(6,minmax(0,1fr))}
@@ -51,6 +54,29 @@ replace('</style>', `
 .incident-scroll{max-height:clamp(190px,32vh,360px);overflow:auto;overscroll-behavior-y:contain}
 .incident-scroll th{z-index:1}
 .incident-scroll:focus-visible{outline:2px solid #2e668e;outline-offset:2px}
+.sync-bar{display:flex;align-items:center;gap:10px;position:relative}
+.sync-bar p{margin:0}
+#sync-warning-list{padding-left:26px}
+@media screen and (min-width:901px){
+  body{height:100dvh;display:grid;place-items:center;overflow:hidden;background:#dce5ec}
+  #dashboard-frame{zoom:var(--frame-scale,1);width:1600px;height:900px;display:flex;flex-direction:column;overflow:hidden;background:#eef2f6}
+  header{padding:15px 28px}
+  #dashboard-frame main{width:100%;flex:1;min-height:0;display:flex;flex-direction:column;padding:10px 24px 0}
+  .filters{margin:0 0 6px}.filters :is(button,select){padding:6px 10px}
+  .sync-bar{margin-bottom:8px}
+  #sync-warnings{font-size:12px}
+  #sync-warning-list{position:absolute;z-index:3;top:100%;right:0;width:min(650px,100%);max-height:250px;overflow:auto;margin:4px 0;padding-block:10px;background:white;border:1px solid #ccd7e0;box-shadow:0 4px 16px #112f4626}
+  .cards{margin-bottom:10px;gap:12px}
+  .kpi{padding:9px 12px}.kpi h3{margin-bottom:4px}.kpi b{font-size:38px}
+  .layout{flex:1;min-height:0;gap:12px}
+  .layout>.panel:first-child{overflow:auto}
+  .layout>.panel:last-child{display:flex;flex-direction:column;overflow:auto}
+  .roadmap,#detailTitle,.toolbar,#count,#target{flex:none}
+  #detailTitle{margin-bottom:8px}.toolbar{margin-bottom:8px}
+  .incident-scroll{flex:1;min-height:90px;max-height:none}
+  #count{margin:5px 0}.foot{margin-top:3px;padding:7px}
+  footer{padding:6px 0}
+}
 @media (max-width:900px){.layout{grid-template-columns:1fr}.cards,.cards.has-kendala{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media print{.layout{grid-template-columns:minmax(0,34%) minmax(0,1fr)}.branch-scroll,.road-scroll,.incident-scroll{max-height:none;overflow:visible}.road-track{min-width:0;flex-wrap:wrap}.milestone{min-width:55px}}
 </style>`);
@@ -60,7 +86,7 @@ replace('<th>NOK</th></tr></thead><tbody></tbody></table>', '<th>NOK</th><th>RES
 replace('<h2 id="detailTitle">', `<section class="roadmap" aria-labelledby="roadmap-title"><h2 id="roadmap-title">ROADMAP PERMANEN | PER WEEK</h2><div class="road-scroll"><div id="roadmap" class="road-track"></div></div><p id="roadmap-note" class="muted roadmap-note"></p></section><h2 id="detailTitle">`);
 replace('<div class="scroll"><table><thead><tr id="heads">', '<div class="scroll incident-scroll" role="region" aria-labelledby="detailTitle" tabindex="0"><table><thead><tr id="heads">');
 replace('<option>NOK</option>', '<option>NOK</option><option>RESCHEDULE</option><option>KENDALA</option>');
-replace('<div class="cards" id="cards">', '<p id="sync-state" class="muted" role="status">Menghubungkan ke Google Sheets…</p><details id="sync-warnings" hidden><summary>Catatan validasi data</summary><ul id="sync-warning-list"></ul></details><div class="cards" id="cards">');
+replace('<div class="cards" id="cards">', '<div class="sync-bar"><p id="sync-state" class="muted" role="status">Menghubungkan ke Google Sheets…</p><details id="sync-warnings" hidden><summary>Catatan validasi data</summary><ul id="sync-warning-list"></ul></details></div><div class="cards" id="cards">');
 replace('Snapshot offline, bukan sinkronisasi live.', 'Sinkronisasi setiap 60 detik saat dashboard terbuka.');
 replace('/edit" target="_blank"', '/edit?gid=699973240#gid=699973240" target="_blank" rel="noopener noreferrer"');
 replace(/const stat=x=>[^;]+;/, `
