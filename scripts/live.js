@@ -10,13 +10,7 @@
   let lastSuccess = '';
   const available = (select, value) => [...select.options].some(o => o.value === value);
 
-  const frame = $('dashboard-frame');
   const fullscreen = $('fullscreen');
-  function fitFrame() {
-    frame.style.setProperty('--frame-scale', Math.min(window.innerWidth / 1600, window.innerHeight / 900));
-  }
-  fitFrame();
-  window.addEventListener('resize', fitFrame);
   if (document.fullscreenEnabled) {
     fullscreen.hidden = false;
     fullscreen.onclick = async () => {
@@ -29,7 +23,7 @@
     };
     document.addEventListener('fullscreenchange', () => {
       fullscreen.textContent = document.fullscreenElement ? 'Keluar Layar Penuh' : 'Layar Penuh';
-      fitFrame();
+      fitSlide();
     });
   }
 
@@ -69,7 +63,9 @@
         const branch = $('branch');
         const selectedRegion = installed ? region.value : 'SULBAGSEL';
         const selectedBranch = installed ? branch.value : '';
-        S = data.S;
+        // Match V14: Kendala is displayed in OGP, but retained separately by the API.
+        S = data.S.map(([area, region, branch, done, ogp, nok, total, kendala = 0]) =>
+          [area, region, branch, done, ogp + kendala, nok, total]);
         D = data.D;
         opt(region, [...new Set(S.map(row => row[1]))].sort(), 'Semua Region', selectedRegion);
         if (!available(region, selectedRegion)) region.value = '';
