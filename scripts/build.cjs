@@ -47,7 +47,9 @@ body[data-loading] :is(.filters,.cards,.layout){display:none}
 #branch-report-slot>#incident-detail{padding:14px;background:white}
 .branch-incident{min-width:0;border:1px solid #ccdbe7;border-radius:7px;background:white}
 .branch-incident>h3{position:sticky;top:0;z-index:3;display:flex;align-items:center;height:38px;margin:0;padding:0 10px;border-radius:6px 6px 0 0;background:#112f46;color:white;font-size:14px}
-.branch-incident .incident-table thead{position:sticky;top:38px;z-index:2}
+.branch-table-scroll{height:clamp(260px,44vh,410px);overflow:auto;scrollbar-gutter:stable;border-radius:0 0 6px 6px}
+.branch-table-scroll:focus-visible{outline:2px solid #356d9a;outline-offset:-2px}
+.branch-incident .incident-table thead{position:sticky;top:0;z-index:2}
 .incident-table .status-title{background:#dce7ef;text-align:left;font-weight:bold}
 .incident-table .status-title.ogp{color:#805400}.incident-table .status-title.nok{color:#a51621}.incident-table .status-title.reschedule{color:#99500a}
 .incident-table th>button{border:0;border-radius:0;padding:0;background:none;color:inherit;text-align:left}
@@ -59,18 +61,22 @@ body[data-branch-report]{overflow:visible}
 body[data-branch-report] #slide{position:static;width:100%;height:auto}
 body[data-branch-report] .layout>.panel{overflow:visible}
 body[data-branch-report] #detail-tables{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:14px;max-height:none;overflow:visible;flex:none}
-body[data-branch-report] .incident-table{min-width:0;table-layout:fixed}
-body[data-branch-report] .incident-table :is(th,td){overflow-wrap:anywhere;padding:5px 4px}
+body[data-branch-report] .incident-table{min-width:880px;table-layout:fixed}
+body[data-branch-report] .incident-table :is(th,td){overflow-wrap:anywhere;padding:6px 8px}
 body[data-branch-report] .incident-table th{position:static}
 body[data-branch-report] .incident-table .support{min-width:0}
-body[data-branch-report] .incident-table .column-heads th:first-child{width:16%}
-body[data-branch-report] .incident-table .column-heads th:nth-child(3){width:7%}
-body[data-branch-report] .incident-table .column-heads th:nth-child(7){width:19%}
+body[data-branch-report] .incident-table col:nth-child(1){width:16%}
+body[data-branch-report] .incident-table col:nth-child(2){width:9%}
+body[data-branch-report] .incident-table col:nth-child(3){width:7%}
+body[data-branch-report] .incident-table col:nth-child(4){width:12%}
+body[data-branch-report] .incident-table col:nth-child(5){width:9%}
+body[data-branch-report] .incident-table col:nth-child(6){width:13%}
+body[data-branch-report] .incident-table col:nth-child(7){width:18%}
 @media(max-width:900px){body[data-branch-report] #detail-tables{grid-template-columns:1fr}}
-@media(max-width:650px){body[data-branch-report] .incident-table{font-size:11px}body[data-branch-report] .incident-table :is(th,td){padding:4px 2px}}
 @media print{.sync-bar{display:none}}
 @page branch-report{size:A4 landscape;margin:10mm}
 @media print{html:has(body[data-branch-report]){width:auto;height:auto;overflow:visible}body[data-branch-report]{width:auto;height:auto;page:branch-report}body[data-branch-report] #slide{width:auto}body[data-branch-report] :is(.layout,#detail-tables){display:block}body[data-branch-report] :is(.branch-incident>h3,.incident-table thead){position:static}body[data-branch-report] .incident-table thead{display:table-header-group}body[data-branch-report] .incident-table tr{break-inside:avoid}}
+@media print{.branch-table-scroll{height:auto;overflow:visible}body[data-branch-report] .incident-table{min-width:0}}
 </style>`);
 
 replace(/const monthNames=[\s\S]*?(?=function render\(\))/, `
@@ -140,11 +146,18 @@ function renderDetailTables(grouped, branch, branchNames, activeStatus) {
     sets.get(status).push([row,index]);
   });
   const heads=detailHeaders.map(([label,index])=>\`<th scope="col"\${sort===index?\` aria-sort="\${dir===1?'ascending':'descending'}"\`:''}><button type="button" data-sort="\${index}">\${label} ↕</button></th>\`).join('');
-  const makeTable=(rows,status)=>\`<table class="incident-table"\${status?\` aria-label="\${status}"\`:''}><thead>\${status?\`<tr><th colspan="8" class="status-title \${status.toLowerCase()}">\${status} · \${rows.length} segmen</th></tr>\`:''}<tr class="column-heads">\${heads}</tr></thead><tbody>\${rows.map(([x,i])=>\`<tr data-i="\${i}"><td class="site">\${esc(x[1])}\${!grouped&&!branch?'<div class="muted">'+esc(x[0])+'</div>':''}</td><td>\${esc(x[3])}</td><td class="num">\${esc(x[2])||'—'}</td><td class="status \${cls(stat(x))}">\${stat(x)}</td><td>\${esc(x[5])||'—'}</td><td class="rca-cell">\${esc(x[9])||'—'}</td><td class="issue">\${esc(x[6])||'—'}</td><td class="support">\${esc(x[14])||'—'}</td></tr>\`).join('')||'<tr><td colspan="8" class="muted">Tidak ada segmen yang cocok.</td></tr>'}</tbody></table>\`;
+  const colgroup=grouped?'<colgroup>'+'<col>'.repeat(detailHeaders.length)+'</colgroup>':'';
+  const makeTable=(rows,status)=>\`<table class="incident-table"\${status?\` aria-label="\${status}"\`:''}>\${colgroup}<thead>\${status?\`<tr><th colspan="8" class="status-title \${status.toLowerCase()}">\${status} · \${rows.length} segmen</th></tr>\`:''}<tr class="column-heads">\${heads}</tr></thead><tbody>\${rows.map(([x,i])=>\`<tr data-i="\${i}"><td class="site">\${esc(x[1])}\${!grouped&&!branch?'<div class="muted">'+esc(x[0])+'</div>':''}</td><td>\${esc(x[3])}</td><td class="num">\${esc(x[2])||'—'}</td><td class="status \${cls(stat(x))}">\${stat(x)}</td><td>\${esc(x[5])||'—'}</td><td class="rca-cell">\${esc(x[9])||'—'}</td><td class="issue">\${esc(x[6])||'—'}</td><td class="support">\${esc(x[14])||'—'}</td></tr>\`).join('')||'<tr><td colspan="8" class="muted">Tidak ada segmen yang cocok.</td></tr>'}</tbody></table>\`;
   const statuses=activeStatus&&openStatusOrder.has(activeStatus)?[activeStatus]:[...openStatusOrder.keys()];
-  $('detail-tables').innerHTML=grouped?[...groups].sort(([a],[b])=>a.localeCompare(b,'id')).map(([name,sets])=>
-    \`<section class="branch-incident"><h3>\${esc(name)}</h3>\${statuses.map(status=>makeTable(sets.get(status)||[],status)).join('')}</section>\`
+  const container=$('detail-tables');
+  const previousScroll=new Map([...container.querySelectorAll('.branch-table-scroll')].map(el=>[el.dataset.branch,[el.scrollLeft,el.scrollTop]]));
+  container.innerHTML=grouped?[...groups].sort(([a],[b])=>a.localeCompare(b,'id')).map(([name,sets],i)=>
+    \`<section class="branch-incident" aria-labelledby="branch-card-\${i}"><h3 id="branch-card-\${i}">\${esc(name)}</h3><div class="branch-table-scroll" data-branch="\${esc(name)}" role="region" aria-labelledby="branch-card-\${i}" tabindex="0">\${statuses.map(status=>makeTable(sets.get(status)||[],status)).join('')}</div></section>\`
   ).join('')||'<p class="muted">Tidak ada branch untuk cakupan ini.</p>':makeTable(groups.get('').get('')||[],'');
+  container.querySelectorAll('.branch-table-scroll').forEach(el=>{
+    const [left,top]=previousScroll.get(el.dataset.branch)||[0,0];
+    el.scrollTo(left,top);
+  });
 }
 $('detail-tables').onclick=event=>{
   const button=event.target.closest('[data-sort]');
