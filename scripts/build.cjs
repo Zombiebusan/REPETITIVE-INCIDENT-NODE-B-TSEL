@@ -28,6 +28,9 @@ replace('<span id="scope"', '<button id="fullscreen" type="button" hidden>Layar 
 replace('<div class="cards" id="cards">', '<div class="sync-bar"><span id="sync-state" class="muted" role="status">Menghubungkan ke Google Sheets…</span><details id="sync-warnings" hidden><summary>Catatan validasi data</summary><ul id="sync-warning-list"></ul></details></div><div class="cards" id="cards">');
 replace('<select id="status">', '<select id="detail-view" aria-label="Tampilan tabel"><option value="branch">Per Branch · Belum DONE</option><option value="all">Semua Segmen</option></select><select id="status" aria-label="Filter status">');
 replace('<div class="scroll"><table><thead><tr id="heads"></tr></thead><tbody id="rows"></tbody></table></div>', '<div class="scroll" role="region" aria-labelledby="detailTitle" tabindex="0" id="detail-tables"></div>');
+replace('<section class="panel"><div id="hybrid">', '<section class="panel" id="roadmap-panel"><div id="hybrid">');
+replace('<h2 id="detailTitle">', '<div id="incident-detail"><h2 id="detailTitle">');
+replace('<div class="foot" id="target"></div></section></div><footer>', '<div class="foot" id="target"></div></div></section></div><div id="branch-report-slot"></div><footer>');
 replace('/edit" target="_blank"', '/edit?gid=699973240#gid=699973240" target="_blank" rel="noopener noreferrer"');
 replace('ADL020/ADL025: +1 DONE manual di luar Broadcast. Snapshot offline.', 'Sinkronisasi Google Sheets setiap 60 detik saat tab aktif.');
 replace('</style>', `
@@ -38,10 +41,15 @@ body[data-loading] :is(.filters,.cards,.layout){display:none}
 .scroll th{z-index:1}.scroll:focus-visible{outline:2px solid #356d9a;outline-offset:2px}
 .incident-table{min-width:680px}
 .incident-table + .incident-table{margin-top:12px}
-.branch-incident{margin:0 0 20px}
-.branch-incident h3{margin:0 0 7px;padding:8px;background:#edf2f5}
-.incident-table caption{background:#dce7ef;padding:7px 8px;text-align:left;font-weight:bold}
-.incident-table caption.ogp{color:#805400}.incident-table caption.nok{color:#a51621}.incident-table caption.reschedule{color:#99500a}
+#roadmap-panel>#incident-detail{display:flex;flex:1;flex-direction:column;min-height:0}
+#branch-report-slot:empty{display:none}
+#branch-report-slot:not(:empty){margin-top:14px}
+#branch-report-slot>#incident-detail{padding:14px;background:white}
+.branch-incident{min-width:0;border:1px solid #ccdbe7;border-radius:7px;background:white}
+.branch-incident>h3{position:sticky;top:0;z-index:3;display:flex;align-items:center;height:38px;margin:0;padding:0 10px;border-radius:6px 6px 0 0;background:#112f46;color:white;font-size:14px}
+.branch-incident .incident-table thead{position:sticky;top:38px;z-index:2}
+.incident-table .status-title{background:#dce7ef;text-align:left;font-weight:bold}
+.incident-table .status-title.ogp{color:#805400}.incident-table .status-title.nok{color:#a51621}.incident-table .status-title.reschedule{color:#99500a}
 .incident-table th>button{border:0;border-radius:0;padding:0;background:none;color:inherit;text-align:left}
 .incident-table th>button:hover{text-decoration:underline}
 .incident-table tr[data-i]{cursor:pointer}
@@ -50,18 +58,19 @@ body[data-loading] :is(.filters,.cards,.layout){display:none}
 body[data-branch-report]{overflow:visible}
 body[data-branch-report] #slide{position:static;width:100%;height:auto}
 body[data-branch-report] .layout>.panel{overflow:visible}
-body[data-branch-report] #detail-tables{max-height:none;overflow:visible;flex:none}
+body[data-branch-report] #detail-tables{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:14px;max-height:none;overflow:visible;flex:none}
 body[data-branch-report] .incident-table{min-width:0;table-layout:fixed}
 body[data-branch-report] .incident-table :is(th,td){overflow-wrap:anywhere;padding:5px 4px}
 body[data-branch-report] .incident-table th{position:static}
 body[data-branch-report] .incident-table .support{min-width:0}
-body[data-branch-report] .incident-table th:first-child{width:16%}
-body[data-branch-report] .incident-table th:nth-child(3){width:7%}
-body[data-branch-report] .incident-table th:nth-child(7){width:19%}
+body[data-branch-report] .incident-table .column-heads th:first-child{width:16%}
+body[data-branch-report] .incident-table .column-heads th:nth-child(3){width:7%}
+body[data-branch-report] .incident-table .column-heads th:nth-child(7){width:19%}
+@media(max-width:900px){body[data-branch-report] #detail-tables{grid-template-columns:1fr}}
 @media(max-width:650px){body[data-branch-report] .incident-table{font-size:11px}body[data-branch-report] .incident-table :is(th,td){padding:4px 2px}}
 @media print{.sync-bar{display:none}}
 @page branch-report{size:A4 landscape;margin:10mm}
-@media print{html:has(body[data-branch-report]){width:auto;height:auto;overflow:visible}body[data-branch-report]{width:auto;height:auto;page:branch-report}body[data-branch-report] #slide{width:auto}body[data-branch-report] .layout{display:block}body[data-branch-report] .incident-table thead{display:table-header-group}body[data-branch-report] .incident-table tr{break-inside:avoid}}
+@media print{html:has(body[data-branch-report]){width:auto;height:auto;overflow:visible}body[data-branch-report]{width:auto;height:auto;page:branch-report}body[data-branch-report] #slide{width:auto}body[data-branch-report] :is(.layout,#detail-tables){display:block}body[data-branch-report] :is(.branch-incident>h3,.incident-table thead){position:static}body[data-branch-report] .incident-table thead{display:table-header-group}body[data-branch-report] .incident-table tr{break-inside:avoid}}
 </style>`);
 
 replace(/const monthNames=[\s\S]*?(?=function render\(\))/, `
@@ -107,6 +116,8 @@ replace('(!roadFilter||roadKey(x)===roadFilter)', '(!activeRoad||activeRoad.rows
 replace(/filtered=d\.filter[\s\S]*?(?=\$\('target'\)\.textContent)/, `
 const grouped=$('detail-view').value==='branch';
 document.body.toggleAttribute('data-branch-report',grouped);
+const detailHost=$(grouped?'branch-report-slot':'roadmap-panel');
+if($('incident-detail').parentElement!==detailHost)detailHost.append($('incident-detail'));
 fitSlide();
 const base=grouped?d.filter(x=>openStatusOrder.has(stat(x))):d;
 filtered=base.filter(x=>(!activeRoad||activeRoad.rows.has(x))&&(!f||stat(x)===f)&&(!q||(x.join(' ')+' '+stat(x)).toLowerCase().includes(q)));
@@ -129,7 +140,7 @@ function renderDetailTables(grouped, branch, branchNames, activeStatus) {
     sets.get(status).push([row,index]);
   });
   const heads=detailHeaders.map(([label,index])=>\`<th scope="col"\${sort===index?\` aria-sort="\${dir===1?'ascending':'descending'}"\`:''}><button type="button" data-sort="\${index}">\${label} ↕</button></th>\`).join('');
-  const makeTable=(rows,status)=>\`<table class="incident-table">\${status?\`<caption class="\${status.toLowerCase()}">\${status} · \${rows.length} segmen</caption>\`:''}<thead><tr>\${heads}</tr></thead><tbody>\${rows.map(([x,i])=>\`<tr data-i="\${i}"><td class="site">\${esc(x[1])}\${!grouped&&!branch?'<div class="muted">'+esc(x[0])+'</div>':''}</td><td>\${esc(x[3])}</td><td class="num">\${esc(x[2])||'—'}</td><td class="status \${cls(stat(x))}">\${stat(x)}</td><td>\${esc(x[5])||'—'}</td><td class="rca-cell">\${esc(x[9])||'—'}</td><td class="issue">\${esc(x[6])||'—'}</td><td class="support">\${esc(x[14])||'—'}</td></tr>\`).join('')||'<tr><td colspan="8" class="muted">Tidak ada segmen yang cocok.</td></tr>'}</tbody></table>\`;
+  const makeTable=(rows,status)=>\`<table class="incident-table"\${status?\` aria-label="\${status}"\`:''}><thead>\${status?\`<tr><th colspan="8" class="status-title \${status.toLowerCase()}">\${status} · \${rows.length} segmen</th></tr>\`:''}<tr class="column-heads">\${heads}</tr></thead><tbody>\${rows.map(([x,i])=>\`<tr data-i="\${i}"><td class="site">\${esc(x[1])}\${!grouped&&!branch?'<div class="muted">'+esc(x[0])+'</div>':''}</td><td>\${esc(x[3])}</td><td class="num">\${esc(x[2])||'—'}</td><td class="status \${cls(stat(x))}">\${stat(x)}</td><td>\${esc(x[5])||'—'}</td><td class="rca-cell">\${esc(x[9])||'—'}</td><td class="issue">\${esc(x[6])||'—'}</td><td class="support">\${esc(x[14])||'—'}</td></tr>\`).join('')||'<tr><td colspan="8" class="muted">Tidak ada segmen yang cocok.</td></tr>'}</tbody></table>\`;
   const statuses=activeStatus&&openStatusOrder.has(activeStatus)?[activeStatus]:[...openStatusOrder.keys()];
   $('detail-tables').innerHTML=grouped?[...groups].sort(([a],[b])=>a.localeCompare(b,'id')).map(([name,sets])=>
     \`<section class="branch-incident"><h3>\${esc(name)}</h3>\${statuses.map(status=>makeTable(sets.get(status)||[],status)).join('')}</section>\`

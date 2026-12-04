@@ -17,8 +17,8 @@ const detail = [
   ['Group ID', 'BRANCH 2', 'Site Impact', 'Total Kejadian', 'SEGMEN ALPRO VALIDASI BRANCH',
     'UPDATE PROGRES ACTUAL', 'ESTIMASI PROGRES\n(Target Pengerjaan)', 'KETERANGAN KENAPA TERJADI REPETITIVE GANGGUAN',
     'LINK SEGMENT\nCth : abc', 'EST UNIT RECOVER\n(Tim yang mengerjakan)', 'RC Dominant', 'Solution Dominant',
-    'TGL INSTALASI RECOVERY / PERMANEN (DD/MM/YY)', 'Jumlah Site Impact', 'Support Needed'],
-  ['G1', 'BONE', 'A;B', '1.234', 'DISTRIBUSI', 'DONE OMZET', '', 'kata "uji",\nlanjutan', '', '', '', '', '', '2', 'Dukungan tim area'],
+    'TGL INSTALASI RECOVERY / PERMANEN (DD/MM/YY)', 'Jumlah Site Impact', 'Support Needed', 'Keterangan'],
+  ['G1', 'BONE', 'A;B', '1.234', 'DISTRIBUSI', 'DONE OMZET', '', 'kata "uji",\nlanjutan', '', '', '', '', '', '2', 'Nilai dari kolom lama', 'Dukungan tim area'],
   ['G1', 'BONE', 'C', '2', '', 'STATUS BARU'],
   ['', '']
 ];
