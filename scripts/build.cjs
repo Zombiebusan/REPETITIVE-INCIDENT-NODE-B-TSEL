@@ -137,7 +137,7 @@ $('count').textContent=\`Menampilkan \${filtered.length} dari \${d.length} segme
 replace(/^\$\('heads'\)\.innerHTML=[^\r\n]+?(?=\$\('region'\)\.onchange)/m, `
 const openStatusOrder=new Map(['OGP','NOK','RESCHEDULE'].map((status,i)=>[status,i]));
 let branchFiltered=[];
-const detailHeaders=[['SITE ID / GROUP',1],['ALPRO',3],['JML INC',2],['STATUS',4],['TARGET',5],['RC DOMINANT',9],['KENDALA / UPDATE',6],['SUPPORT NEEDED',14]];
+const detailHeaders=[['SITE ID / GROUP',1],['ALPRO',3],['JML INC',2],['STATUS',4],['TARGET',5],['RCA',9],['KENDALA / UPDATE',6],['SUPPORT NEEDED',14]];
 function renderDetailTables(grouped, branch, branchNames, activeStatus, rowsToRender) {
   const groups=new Map((grouped?branchNames:['']).map(name=>[name,new Map()]));
   rowsToRender.forEach((row,index)=>{
