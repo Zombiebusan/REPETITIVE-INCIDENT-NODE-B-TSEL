@@ -17,8 +17,8 @@ const detail = [
   ['Group ID', 'BRANCH 2', 'Site Impact', 'Total Kejadian', 'SEGMEN ALPRO VALIDASI BRANCH',
     'UPDATE PROGRES ACTUAL', 'ESTIMASI PROGRES\n(Target Pengerjaan)', 'KETERANGAN KENAPA TERJADI REPETITIVE GANGGUAN',
     'LINK SEGMENT\nCth : abc', 'EST UNIT RECOVER\n(Tim yang mengerjakan)', 'RC Dominant', 'Solution Dominant',
-    'TGL INSTALASI RECOVERY / PERMANEN (DD/MM/YY)', 'Jumlah Site Impact'],
-  ['G1', 'BONE', 'A;B', '1.234', 'DISTRIBUSI', 'DONE OMZET', '', 'kata "uji",\nlanjutan', '', '', '', '', '', '2'],
+    'TGL INSTALASI RECOVERY / PERMANEN (DD/MM/YY)', 'Jumlah Site Impact', 'Support Needed'],
+  ['G1', 'BONE', 'A;B', '1.234', 'DISTRIBUSI', 'DONE OMZET', '', 'kata "uji",\nlanjutan', '', '', '', '', '', '2', 'Dukungan tim area'],
   ['G1', 'BONE', 'C', '2', '', 'STATUS BARU'],
   ['', '']
 ];
@@ -42,6 +42,7 @@ test('combines live tabs and reports mismatches without discarding segments', as
   assert.equal(D.length, 2);
   assert.equal(D[0][2], 1234);
   assert.equal(D[0][6], 'kata "uji",\nlanjutan');
+  assert.equal(D[0][14], 'Dukungan tim area');
   assert.equal(D[1][4], 'STATUS BARU');
   assert.match(warnings.join('\n'), /tidak dikenali: STATUS BARU/);
   assert.match(warnings.join('\n'), /Group ID berulang/);

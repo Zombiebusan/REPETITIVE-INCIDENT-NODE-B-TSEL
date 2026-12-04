@@ -26,7 +26,8 @@ replace('<body><div id="slide">', '<body data-loading><div id="slide">');
 replace(/<small>[^<]+<\/small>/, '<small id="report-period">Memuat periode laporan…</small>');
 replace('<span id="scope"', '<button id="fullscreen" type="button" hidden>Layar Penuh</button><button id="logout" type="button">Keluar</button><span id="scope"');
 replace('<div class="cards" id="cards">', '<div class="sync-bar"><span id="sync-state" class="muted" role="status">Menghubungkan ke Google Sheets…</span><details id="sync-warnings" hidden><summary>Catatan validasi data</summary><ul id="sync-warning-list"></ul></details></div><div class="cards" id="cards">');
-replace('<div class="scroll"><table><thead><tr id="heads">', '<div class="scroll" role="region" aria-labelledby="detailTitle" tabindex="0"><table><thead><tr id="heads">');
+replace('<select id="status">', '<select id="detail-view" aria-label="Tampilan tabel"><option value="branch">Per Branch · Belum DONE</option><option value="all">Semua Segmen</option></select><select id="status" aria-label="Filter status">');
+replace('<div class="scroll"><table><thead><tr id="heads"></tr></thead><tbody id="rows"></tbody></table></div>', '<div class="scroll" role="region" aria-labelledby="detailTitle" tabindex="0" id="detail-tables"></div>');
 replace('/edit" target="_blank"', '/edit?gid=699973240#gid=699973240" target="_blank" rel="noopener noreferrer"');
 replace('ADL020/ADL025: +1 DONE manual di luar Broadcast. Snapshot offline.', 'Sinkronisasi Google Sheets setiap 60 detik saat tab aktif.');
 replace('</style>', `
@@ -35,6 +36,14 @@ body[data-loading] :is(.filters,.cards,.layout){display:none}
 #sync-warnings{font-size:12px}
 #sync-warning-list{position:absolute;z-index:3;top:100%;right:0;width:min(650px,100%);max-height:250px;overflow:auto;margin:4px 0;padding:10px 26px;background:white;border:1px solid #ccd7e0;box-shadow:0 4px 16px #112f4626}
 .scroll th{z-index:1}.scroll:focus-visible{outline:2px solid #356d9a;outline-offset:2px}
+.incident-table{min-width:680px}
+.incident-table + .incident-table{margin-top:12px}
+.incident-table caption{background:#dce7ef;padding:7px 8px;text-align:left;font-weight:bold}
+.incident-table th>button{border:0;border-radius:0;padding:0;background:none;color:inherit;text-align:left}
+.incident-table th>button:hover{text-decoration:underline}
+.incident-table tr[data-i]{cursor:pointer}
+.incident-table :is(.issue,.support){white-space:pre-wrap;overflow-wrap:anywhere}
+.incident-table .support{min-width:125px}
 @media print{.sync-bar{display:none}}
 </style>`);
 
@@ -78,7 +87,50 @@ let summaryRows=bench.map(x=>{
 replace('rc={};', 'rc=Object.create(null);');
 replace('hybrid(d);', 'hybrid(d,report);');
 replace('(!roadFilter||roadKey(x)===roadFilter)', '(!activeRoad||activeRoad.rows.has(x))');
-replace("'Jumlah Site Impact'],...filtered.map(x=>x.map((v,i)=>i===4&&stat(x)==='RESCHEDULE'?'RESCHEDULE':v))];", "'Jumlah Site Impact','Status Dashboard'],...filtered.map(x=>[...x,stat(x)])];");
+replace(/filtered=d\.filter[\s\S]*?(?=\$\('target'\)\.textContent)/, `
+const grouped=$('detail-view').value==='branch';
+const base=grouped?d.filter(x=>openStatusOrder.has(stat(x))):d;
+filtered=base.filter(x=>(!activeRoad||activeRoad.rows.has(x))&&(!f||stat(x)===f)&&(!q||(x.join(' ')+' '+stat(x)).toLowerCase().includes(q)));
+if(sort>=0)filtered.sort((a,b)=>dir*(sort===2?num(a[2])-num(b[2]):String(sort===4?stat(a):a[sort]||'').localeCompare(String(sort===4?stat(b):b[sort]||''))));
+else if(grouped)filtered.sort((a,b)=>openStatusOrder.get(stat(a))-openStatusOrder.get(stat(b)));
+renderDetailTables(grouped,b);
+$('count').textContent=\`Menampilkan \${filtered.length} dari \${base.length} segmen \${grouped?'belum DONE':'historis'} · Klik baris untuk detail lengkap.\`;
+`);
+replace(/^\$\('heads'\)\.innerHTML=[^\r\n]+?(?=\$\('region'\)\.onchange)/m, `
+const openStatusOrder=new Map(['OGP','NOK','RESCHEDULE'].map((status,i)=>[status,i]));
+const detailHeaders=[['SITE ID / GROUP',1],['ALPRO',3],['JML INC',2],['STATUS',4],['TARGET',5],['KENDALA / UPDATE',6],['SUPPORT NEEDED',14]];
+function renderDetailTables(grouped, branch) {
+  const groups=new Map();
+  filtered.forEach((row,index)=>{
+    const name=grouped?(row[0]||'Branch belum terisi'):'';
+    if(!groups.has(name))groups.set(name,[]);
+    groups.get(name).push([row,index]);
+  });
+  const heads=detailHeaders.map(([label,index])=>\`<th scope="col"\${sort===index?\` aria-sort="\${dir===1?'ascending':'descending'}"\`:''}><button type="button" data-sort="\${index}">\${label} ↕</button></th>\`).join('');
+  $('detail-tables').innerHTML=[...groups].sort(([a],[b])=>a.localeCompare(b,'id')).map(([name,rows])=>\`<table class="incident-table">\${grouped?\`<caption>\${esc(name)} · \${rows.length} segmen</caption>\`:''}<thead><tr>\${heads}</tr></thead><tbody>\${rows.map(([x,i])=>\`<tr data-i="\${i}"><td class="site">\${esc(x[1])}\${!grouped&&!branch?'<div class="muted">'+esc(x[0])+'</div>':''}</td><td>\${esc(x[3])}</td><td class="num">\${esc(x[2])||'—'}</td><td class="status \${cls(stat(x))}">\${stat(x)}</td><td>\${esc(x[5])||'—'}</td><td class="issue">\${esc(x[6])||'—'}</td><td class="support">\${esc(x[14])||'—'}</td></tr>\`).join('')}</tbody></table>\`).join('')||'<p class="muted">Tidak ada segmen yang cocok dengan filter.</p>';
+}
+$('detail-tables').onclick=event=>{
+  const button=event.target.closest('[data-sort]');
+  if(button){
+    const index=+button.dataset.sort;
+    const tableIndex=[...$('detail-tables').querySelectorAll('table')].indexOf(button.closest('table'));
+    dir=sort===index?-dir:1;sort=index;render();
+    $('detail-tables').querySelectorAll('table')[tableIndex]?.querySelector(\`[data-sort="\${index}"]\`)?.focus({preventScroll:true});
+    return;
+  }
+  const row=event.target.closest('tr[data-i]');
+  if(!row)return;
+  const x=filtered[+row.dataset.i];
+  const labels=['Branch','Site Impact','Total Kejadian','ALPRO','Update Progres Actual','Target','Kendala / Update','Link Segment','Tim','RCA Dominan','Solution Dominan','Group ID','Tanggal Recovery','Jumlah Site Impact','Support Needed','Status Dashboard'];
+  const values=[...x.slice(0,14),x[14]??'',stat(x)];
+  $('detailbody').innerHTML=labels.map((label,i)=>\`<div><b>\${label}:</b> \${esc(values[i])||'—'}</div>\`).join('');
+  $('modal').showModal();
+};
+`);
+replace("$('status').onchange=render;", "$('status').onchange=()=>{if($('status').value==='DONE')$('detail-view').value='all';render()};$('detail-view').onchange=()=>{if($('detail-view').value==='branch'&&$('status').value==='DONE')$('status').value='';render()};");
+replace("$('status').value=e.dataset.status;render()", "$('status').value=e.dataset.status;if(e.dataset.status==='DONE')$('detail-view').value='all';render()");
+replace("$('reset').onclick=()=>{roadFilter='';", "$('reset').onclick=()=>{roadFilter='';$('detail-view').value='branch';");
+replace("'Jumlah Site Impact'],...filtered.map(x=>x.map((v,i)=>i===4&&stat(x)==='RESCHEDULE'?'RESCHEDULE':v))];", "'Jumlah Site Impact','Support Needed','Status Dashboard'],...filtered.map(x=>[...x.slice(0,14),x[14]??'',stat(x)])];");
 replace('</script></body></html>', '</script><script src="/present.js" defer></script><script src="/live.js" defer></script></body></html>');
 
 function exportHtml({ S, D, period, checkedAt, warnings }) {
