@@ -22,7 +22,7 @@ let plans=new Map();
 const getPlan=x=>plans.get(x);
 const stat=x=>Roadmap.status(rawStat(x),getPlan(x));`);
 replace("s==='RESCHEDULE'?'orange':'red'", "s==='RESCHEDULE'?'orange':s==='NOK'?'red':'muted'");
-replace('<body><div id="slide">', '<body data-loading><div id="overview-frame"><div id="slide">');
+replace('<body><div id="slide">', '<body data-loading><div id="fixed-dashboard-header" aria-hidden="true" hidden><strong>PROGRES REPETITIVE INCIDENT NODE-B TSEL</strong><small id="fixed-report-period"></small></div><div id="overview-frame"><div id="slide">');
 replace(/<small>[^<]+<\/small>/, '<small id="report-period">Memuat periode laporan…</small>');
 replace('<span id="scope"', '<button id="fullscreen" type="button" hidden>Layar Penuh</button><button id="logout" type="button">Keluar</button><span id="scope"');
 replace('<div class="cards" id="cards">', '<div class="sync-bar"><span id="sync-state" class="muted" role="status">Menghubungkan ke Google Sheets…</span><details id="sync-warnings" hidden><summary>Catatan validasi data</summary><ul id="sync-warning-list"></ul></details></div><div class="cards" id="cards">');
@@ -44,19 +44,22 @@ body[data-loading] :is(.filters,.cards,.layout,#branch-report){display:none}
 .incident-table + .incident-table{margin-top:12px}
 #roadmap-panel>#incident-detail{display:flex;flex:1;flex-direction:column;min-height:0}
 #overview-frame{position:relative;overflow:hidden}
+#fixed-dashboard-header{position:fixed;inset:0 0 auto;z-index:20;padding:9px clamp(12px,2.1vw,40px);background:#112f46;color:white}
+#fixed-dashboard-header strong{display:block;font-size:clamp(14px,2vw,24px);line-height:1.2}
+#fixed-dashboard-header small{display:block;margin-top:3px;color:#d5e5ef;font-size:11px}
 #branch-report{padding:16px clamp(12px,2.1vw,40px) 24px}
+@media screen{#branch-report{padding-bottom:max(24px,calc(100dvh - 120px))}}
 .branch-report-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px 16px;margin-bottom:12px}
 .branch-report-header h2,.branch-report-header label{margin:0}
 .branch-report-header label{display:flex;align-items:center;gap:8px}
 #branch-tables{display:grid;gap:14px}
 .branch-incident{min-width:0;border:1px solid #ccdbe7;border-radius:7px;background:white}
-.branch-card-header{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;min-height:38px;padding:5px 10px;border-radius:6px 6px 0 0;background:#112f46;color:white}
+.branch-card-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;min-height:38px;padding:5px 10px;border-radius:6px 6px 0 0;background:#112f46;color:white}
 .branch-card-header h3{margin:0;font-size:14px}
 .branch-card-header label{display:flex;align-items:center;gap:6px;margin:0}
 .branch-card-header select{padding:3px 6px;font-size:12px}
-.branch-table-scroll{height:clamp(260px,44vh,410px);overflow:auto;scrollbar-gutter:stable;border-radius:0 0 6px 6px}
+.branch-table-scroll{overflow-x:auto;border-radius:0 0 6px 6px}
 .branch-table-scroll:focus-visible{outline:2px solid #356d9a;outline-offset:-2px}
-.branch-incident .incident-table thead{position:sticky;top:0;z-index:2}
 .incident-table .status-title{background:#dce7ef;text-align:left;font-weight:bold}
 .incident-table .status-title.ogp{color:#805400}.incident-table .status-title.nok{color:#a51621}.incident-table .status-title.reschedule{color:#99500a}
 .incident-table th>button{border:0;border-radius:0;padding:0;background:none;color:inherit;text-align:left}
@@ -81,7 +84,7 @@ body{overflow-y:auto;overflow-x:hidden}
   html,body{width:auto;height:auto;overflow:visible}
   #overview-frame{height:1080px!important}
   #branch-report{page:branch-report}
-  .sync-bar{display:none}
+  .sync-bar,#fixed-dashboard-header{display:none}
   #branch-tables{display:block}
   .branch-table-scroll{height:auto;overflow:visible}
   .branch-incident .incident-table{min-width:0}
@@ -164,7 +167,7 @@ function renderDetailTables(grouped, branch, branchNames, rowsToRender) {
   const colgroup=grouped?'<colgroup>'+'<col>'.repeat(detailHeaders.length)+'</colgroup>':'';
   const makeTable=(rows,status)=>\`<table class="incident-table"\${status?\` aria-label="\${status}"\`:''}>\${colgroup}<thead>\${status?\`<tr><th colspan="8" class="status-title \${status.toLowerCase()}">\${status} · \${rows.length} segmen</th></tr>\`:''}<tr class="column-heads">\${heads}</tr></thead><tbody>\${rows.map(([x,i])=>\`<tr data-i="\${i}"><td class="site">\${esc(x[1])}\${!grouped&&!branch?'<div class="muted">'+esc(x[0])+'</div>':''}</td><td>\${esc(x[3])}</td><td class="num">\${esc(x[2])||'—'}</td><td class="status \${cls(stat(x))}">\${stat(x)}</td><td>\${esc(x[5])||'—'}</td><td class="rca-cell">\${esc(x[9])||'—'}</td><td class="issue">\${esc(x[6])||'—'}</td><td class="support">\${esc(x[14])||'—'}</td></tr>\`).join('')||'<tr><td colspan="8" class="muted">Tidak ada segmen yang cocok.</td></tr>'}</tbody></table>\`;
   const container=$(grouped?'branch-tables':'detail-tables');
-  const previousScroll=new Map([...container.querySelectorAll('.branch-table-scroll')].map(el=>[el.dataset.branch,[el.scrollLeft,el.scrollTop]]));
+  const previousScroll=new Map([...container.querySelectorAll('.branch-table-scroll')].map(el=>[el.dataset.branch,el.scrollLeft]));
   container.innerHTML=grouped?[...groups].sort(([a],[b])=>a.localeCompare(b,'id')).map(([name,sets],i)=>{
     const allStatuses=[...openStatusOrder.keys()];
     const selected=branchStatusFilters.get(name)??'';
@@ -174,8 +177,7 @@ function renderDetailTables(grouped, branch, branchNames, rowsToRender) {
     return \`<section class="branch-incident" aria-labelledby="branch-card-\${i}"><header class="branch-card-header"><h3 id="branch-card-\${i}">\${esc(name)}</h3><label>Status <select id="branch-status-\${i}" class="branch-status" data-branch="\${esc(name)}" aria-label="Status \${esc(name)}">\${options}</select></label></header><div class="branch-table-scroll" data-branch="\${esc(name)}" role="region" aria-labelledby="branch-card-\${i}" tabindex="0">\${statuses.map(status=>makeTable(sets.get(status)||[],status)).join('')||'<p class="muted">Tidak ada segmen yang cocok dengan filter.</p>'}</div></section>\`;
   }).join('')||'<p class="muted">Tidak ada branch untuk cakupan ini.</p>':makeTable(groups.get('').get('')||[],'');
   container.querySelectorAll('.branch-table-scroll').forEach(el=>{
-    const [left,top]=previousScroll.get(el.dataset.branch)||[0,0];
-    el.scrollTo(left,top);
+    el.scrollLeft=previousScroll.get(el.dataset.branch)||0;
   });
 }
 $('branch-report-filter').onchange=render;
@@ -183,7 +185,6 @@ $('branch-tables').onchange=event=>{
   const select=event.target.closest('.branch-status');
   if(!select)return;
   branchStatusFilters.set(select.dataset.branch,select.value);
-  select.closest('.branch-incident').querySelector('.branch-table-scroll').scrollTop=0;
   render();
   $(select.id)?.focus({preventScroll:true});
 };
@@ -211,6 +212,7 @@ function fitSlide(){
   const slide=$('slide'),frame=$('overview-frame');
   if(innerWidth<=900){
     slide.style.transform='';slide.style.left='';slide.style.top='';frame.style.height='';
+    updateFixedHeader();
     return;
   }
   const width=document.documentElement.clientWidth;
@@ -219,7 +221,12 @@ function fitSlide(){
   slide.style.transform=\`scale(\${z})\`;
   slide.style.left=\`\${(width-1920*z)/2}px\`;
   slide.style.top=\`\${(innerHeight-1080*z)/2}px\`;
+  updateFixedHeader();
 }
+function updateFixedHeader(){
+  $('fixed-dashboard-header').hidden=document.querySelector('#slide > header').getBoundingClientRect().bottom>0;
+}
+addEventListener('scroll',updateFixedHeader,{passive:true});
 addEventListener('resize',fitSlide);fitSlide();
 `);
 replace("'Jumlah Site Impact'],...filtered.map(x=>x.map((v,i)=>i===4&&stat(x)==='RESCHEDULE'?'RESCHEDULE':v))];", "'Jumlah Site Impact','Support Needed','Status Dashboard'],...filtered.map(x=>[...x.slice(0,14),x[14]??'',stat(x)])];");

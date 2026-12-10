@@ -12,6 +12,7 @@ function presentDashboard(data, preserveFilters = false) {
   branches(selectedBranch);
   if (branch.selectedIndex < 0) branch.value = '';
   $('report-period').textContent = data.period;
+  $('fixed-report-period').textContent = data.period;
   $('sync-warnings').hidden = !data.warnings.length;
   $('sync-warning-list').replaceChildren(...data.warnings.map(text => {
     const li = document.createElement('li');
