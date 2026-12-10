@@ -141,7 +141,6 @@ $('count').textContent=\`Menampilkan \${filtered.length} dari \${d.length} segme
 replace(/^\$\('heads'\)\.innerHTML=[^\r\n]+?(?=\$\('region'\)\.onchange)/m, `
 const openStatusOrder=new Map(['OGP','NOK','RESCHEDULE'].map((status,i)=>[status,i]));
 const branchStatusFilters=new Map();
-const branchStatusOptions=[['','Semua status'],...[...openStatusOrder.keys()].map(status=>[status,status])];
 let branchFiltered=[];
 const detailHeaders=[['SITE ID / GROUP',1],['ALPRO',3],['JML INC',2],['STATUS',4],['TARGET',5],['RCA',9],['KENDALA / UPDATE',6],['SUPPORT NEEDED',14]];
 function renderDetailTables(grouped, branch, branchNames, rowsToRender) {
@@ -160,10 +159,12 @@ function renderDetailTables(grouped, branch, branchNames, rowsToRender) {
   const container=$(grouped?'branch-tables':'detail-tables');
   const previousScroll=new Map([...container.querySelectorAll('.branch-table-scroll')].map(el=>[el.dataset.branch,[el.scrollLeft,el.scrollTop]]));
   container.innerHTML=grouped?[...groups].sort(([a],[b])=>a.localeCompare(b,'id')).map(([name,sets],i)=>{
+    const allStatuses=[...openStatusOrder.keys()];
     const selected=branchStatusFilters.get(name)??'';
-    const statuses=openStatusOrder.has(selected)?[selected]:[...openStatusOrder.keys()];
-    const options=branchStatusOptions.map(([value,label])=>\`<option value="\${value}"\${selected===value?' selected':''}>\${label}</option>\`).join('');
-    return \`<section class="branch-incident" aria-labelledby="branch-card-\${i}"><header class="branch-card-header"><h3 id="branch-card-\${i}">\${esc(name)}</h3><label>Status <select id="branch-status-\${i}" class="branch-status" data-branch="\${esc(name)}" aria-label="Status \${esc(name)}">\${options}</select></label></header><div class="branch-table-scroll" data-branch="\${esc(name)}" role="region" aria-labelledby="branch-card-\${i}" tabindex="0">\${statuses.map(status=>makeTable(sets.get(status)||[],status)).join('')}</div></section>\`;
+    const statuses=selected==='with-data'?allStatuses.filter(status=>sets.get(status)?.length):selected?[selected]:allStatuses;
+    const options=[['','Semua status'],['with-data','Status dengan data'],...allStatuses.map(status=>[status,status])]
+      .map(([value,label])=>\`<option value="\${value}"\${selected===value?' selected':''}>\${label}</option>\`).join('');
+    return \`<section class="branch-incident" aria-labelledby="branch-card-\${i}"><header class="branch-card-header"><h3 id="branch-card-\${i}">\${esc(name)}</h3><label>Status <select id="branch-status-\${i}" class="branch-status" data-branch="\${esc(name)}" aria-label="Status \${esc(name)}">\${options}</select></label></header><div class="branch-table-scroll" data-branch="\${esc(name)}" role="region" aria-labelledby="branch-card-\${i}" tabindex="0">\${statuses.map(status=>makeTable(sets.get(status)||[],status)).join('')||'<p class="muted">Tidak ada segmen yang cocok dengan filter.</p>'}</div></section>\`;
   }).join('')||'<p class="muted">Tidak ada branch untuk cakupan ini.</p>':makeTable(groups.get('').get('')||[],'');
   container.querySelectorAll('.branch-table-scroll').forEach(el=>{
     const [left,top]=previousScroll.get(el.dataset.branch)||[0,0];
