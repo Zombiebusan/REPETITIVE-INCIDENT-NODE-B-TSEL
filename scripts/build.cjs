@@ -45,6 +45,9 @@ body[data-loading] :is(.filters,.cards,.layout,#branch-report){display:none}
 #roadmap-panel>#incident-detail{display:flex;flex:1;flex-direction:column;min-height:0}
 #overview-frame{position:relative;overflow:hidden}
 #fixed-dashboard-header{position:fixed;top:0;left:0;z-index:20;transform-origin:top left}
+@media screen{
+  #slide>header,#fixed-dashboard-header{box-shadow:0 0 0 100vw #112f46;clip-path:inset(0 -100vw)}
+}
 #branch-report{padding:16px clamp(12px,2.1vw,40px) 24px}
 @media screen{#branch-report{padding-bottom:max(24px,calc(100dvh - 120px))}}
 .branch-report-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px 16px;margin-bottom:12px}
