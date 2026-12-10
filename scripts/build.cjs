@@ -31,7 +31,7 @@ replace('<div class="scroll"><table><thead><tr id="heads"></tr></thead><tbody id
 replace('<section class="panel"><div id="hybrid">', '<section class="panel" id="roadmap-panel"><div id="hybrid">');
 replace('<h2 id="detailTitle">', '<div id="incident-detail"><h2 id="detailTitle">');
 replace('<div class="foot" id="target"></div></section></div><footer>', '<div class="foot" id="target"></div></div></section></div><footer>');
-replace('</footer></main></div><dialog', '</footer></main></div></div><section id="branch-report" aria-labelledby="branch-report-title"><h2 id="branch-report-title">DETAIL PER BRANCH | OGP, NOK &amp; RESCHEDULE</h2><div id="branch-tables"></div></section><dialog');
+replace('</footer></main></div><dialog', '</footer></main></div></div><section id="branch-report" aria-labelledby="branch-report-title"><div class="branch-report-header"><h2 id="branch-report-title">DETAIL PER BRANCH | OGP, NOK &amp; RESCHEDULE</h2><label for="branch-report-filter">Branch <select id="branch-report-filter"><option value="">Semua Branch</option></select></label></div><div id="branch-tables"></div></section><dialog');
 replace('/edit" target="_blank"', '/edit?gid=699973240#gid=699973240" target="_blank" rel="noopener noreferrer"');
 replace('ADL020/ADL025: +1 DONE manual di luar Broadcast. Snapshot offline.', 'Sinkronisasi Google Sheets setiap 60 detik saat tab aktif.');
 replace('</style>', `
@@ -45,6 +45,9 @@ body[data-loading] :is(.filters,.cards,.layout,#branch-report){display:none}
 #roadmap-panel>#incident-detail{display:flex;flex:1;flex-direction:column;min-height:0}
 #overview-frame{position:relative;overflow:hidden}
 #branch-report{padding:16px clamp(12px,2.1vw,40px) 24px}
+.branch-report-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px 16px;margin-bottom:12px}
+.branch-report-header h2,.branch-report-header label{margin:0}
+.branch-report-header label{display:flex;align-items:center;gap:8px}
 #branch-tables{display:grid;gap:14px}
 .branch-incident{min-width:0;border:1px solid #ccdbe7;border-radius:7px;background:white}
 .branch-card-header{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;min-height:38px;padding:5px 10px;border-radius:6px 6px 0 0;background:#112f46;color:white}
@@ -83,7 +86,7 @@ body{overflow-y:auto;overflow-x:hidden}
   .branch-table-scroll{height:auto;overflow:visible}
   .branch-incident .incident-table{min-width:0}
   .branch-card-header,.branch-incident .incident-table thead{position:static}
-  .branch-card-header label{display:none}
+  .branch-card-header label,.branch-report-header label{display:none}
   .incident-table thead{display:table-header-group}
   .incident-table tr{break-inside:avoid}
 }
@@ -133,9 +136,13 @@ replace(/filtered=d\.filter[\s\S]*?(?=\$\('target'\)\.textContent)/, `
 const matching=d.filter(x=>(!activeRoad||activeRoad.rows.has(x))&&(!q||(x.join(' ')+' '+stat(x)).toLowerCase().includes(q)));
 if(sort>=0)matching.sort((a,b)=>dir*(sort===2?num(a[2])-num(b[2]):String(sort===4?stat(a):a[sort]||'').localeCompare(String(sort===4?stat(b):b[sort]||''))));
 filtered=matching.filter(x=>!f||stat(x)===f);
-branchFiltered=matching.filter(x=>openStatusOrder.has(stat(x)));
+const branchReportSelect=$('branch-report-filter');
+const scopedBranches=[...new Set(s.map(row=>row[2]))].sort((a,b)=>a.localeCompare(b,'id'));
+const reportBranch=scopedBranches.includes(branchReportSelect.value)?branchReportSelect.value:'';
+opt(branchReportSelect,scopedBranches,'Semua Branch',reportBranch);
+branchFiltered=matching.filter(x=>openStatusOrder.has(stat(x))&&(!reportBranch||x[0]===reportBranch));
 renderDetailTables(false,b,[],filtered);
-renderDetailTables(true,b,s.map(row=>row[2]),branchFiltered);
+renderDetailTables(true,b,reportBranch?[reportBranch]:scopedBranches,branchFiltered);
 $('count').textContent=\`Menampilkan \${filtered.length} dari \${d.length} segmen · Klik baris untuk detail lengkap.\`;
 `);
 replace(/^\$\('heads'\)\.innerHTML=[^\r\n]+?(?=\$\('region'\)\.onchange)/m, `
@@ -171,6 +178,7 @@ function renderDetailTables(grouped, branch, branchNames, rowsToRender) {
     el.scrollTo(left,top);
   });
 }
+$('branch-report-filter').onchange=render;
 $('branch-tables').onchange=event=>{
   const select=event.target.closest('.branch-status');
   if(!select)return;
@@ -197,7 +205,7 @@ for(const container of [$('detail-tables'),$('branch-tables')])container.onclick
   $('modal').showModal();
 };
 `);
-replace("$('reset').onclick=()=>{roadFilter='';", "$('reset').onclick=()=>{roadFilter='';branchStatusFilters.clear();");
+replace("$('reset').onclick=()=>{roadFilter='';", "$('reset').onclick=()=>{roadFilter='';branchStatusFilters.clear();$('branch-report-filter').value='';");
 replace(/function fitSlide\(\)\{[^\r\n]*?addEventListener\('resize',fitSlide\);fitSlide\(\);/, `
 function fitSlide(){
   const slide=$('slide'),frame=$('overview-frame');
