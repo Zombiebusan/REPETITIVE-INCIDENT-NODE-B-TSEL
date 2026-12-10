@@ -22,7 +22,7 @@ let plans=new Map();
 const getPlan=x=>plans.get(x);
 const stat=x=>Roadmap.status(rawStat(x),getPlan(x));`);
 replace("s==='RESCHEDULE'?'orange':'red'", "s==='RESCHEDULE'?'orange':s==='NOK'?'red':'muted'");
-replace('<body><div id="slide">', '<body data-loading><div id="fixed-dashboard-header" aria-hidden="true" hidden><strong>PROGRES REPETITIVE INCIDENT NODE-B TSEL</strong><small id="fixed-report-period"></small></div><div id="overview-frame"><div id="slide">');
+replace('<body><div id="slide">', '<body data-loading><header id="fixed-dashboard-header" aria-hidden="true" hidden><h1>PROGRES REPETITIVE INCIDENT NODE-B TSEL</h1><small id="fixed-report-period"></small></header><div id="overview-frame"><div id="slide">');
 replace(/<small>[^<]+<\/small>/, '<small id="report-period">Memuat periode laporan…</small>');
 replace('<span id="scope"', '<button id="fullscreen" type="button" hidden>Layar Penuh</button><button id="logout" type="button">Keluar</button><span id="scope"');
 replace('<div class="cards" id="cards">', '<div class="sync-bar"><span id="sync-state" class="muted" role="status">Menghubungkan ke Google Sheets…</span><details id="sync-warnings" hidden><summary>Catatan validasi data</summary><ul id="sync-warning-list"></ul></details></div><div class="cards" id="cards">');
@@ -44,9 +44,7 @@ body[data-loading] :is(.filters,.cards,.layout,#branch-report){display:none}
 .incident-table + .incident-table{margin-top:12px}
 #roadmap-panel>#incident-detail{display:flex;flex:1;flex-direction:column;min-height:0}
 #overview-frame{position:relative;overflow:hidden}
-#fixed-dashboard-header{position:fixed;inset:0 0 auto;z-index:20;padding:9px clamp(12px,2.1vw,40px);background:#112f46;color:white}
-#fixed-dashboard-header strong{display:block;font-size:clamp(14px,2vw,24px);line-height:1.2}
-#fixed-dashboard-header small{display:block;margin-top:3px;color:#d5e5ef;font-size:11px}
+#fixed-dashboard-header{position:fixed;top:0;left:0;z-index:20;transform-origin:top left}
 #branch-report{padding:16px clamp(12px,2.1vw,40px) 24px}
 @media screen{#branch-report{padding-bottom:max(24px,calc(100dvh - 120px))}}
 .branch-report-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px 16px;margin-bottom:12px}
@@ -224,7 +222,13 @@ function fitSlide(){
   updateFixedHeader();
 }
 function updateFixedHeader(){
-  $('fixed-dashboard-header').hidden=document.querySelector('#slide > header').getBoundingClientRect().bottom>0;
+  const original=document.querySelector('#slide > header'),fixed=$('fixed-dashboard-header');
+  const rect=original.getBoundingClientRect();
+  fixed.hidden=rect.top>=0||!original.offsetWidth;
+  if(fixed.hidden)return;
+  fixed.style.width=original.offsetWidth+'px';
+  fixed.style.left=rect.left+'px';
+  fixed.style.transform=\`scale(\${rect.width/original.offsetWidth})\`;
 }
 addEventListener('scroll',updateFixedHeader,{passive:true});
 addEventListener('resize',fitSlide);fitSlide();
