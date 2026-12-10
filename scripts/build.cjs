@@ -47,7 +47,10 @@ body[data-loading] :is(.filters,.cards,.layout,#branch-report){display:none}
 #branch-report{padding:16px clamp(12px,2.1vw,40px) 24px}
 #branch-tables{display:grid;gap:14px}
 .branch-incident{min-width:0;border:1px solid #ccdbe7;border-radius:7px;background:white}
-.branch-incident>h3{position:sticky;top:0;z-index:3;display:flex;align-items:center;height:38px;margin:0;padding:0 10px;border-radius:6px 6px 0 0;background:#112f46;color:white;font-size:14px}
+.branch-card-header{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;min-height:38px;padding:5px 10px;border-radius:6px 6px 0 0;background:#112f46;color:white}
+.branch-card-header h3{margin:0;font-size:14px}
+.branch-card-header label{display:flex;align-items:center;gap:6px;margin:0}
+.branch-card-header select{padding:3px 6px;font-size:12px}
 .branch-table-scroll{height:clamp(260px,44vh,410px);overflow:auto;scrollbar-gutter:stable;border-radius:0 0 6px 6px}
 .branch-table-scroll:focus-visible{outline:2px solid #356d9a;outline-offset:-2px}
 .branch-incident .incident-table thead{position:sticky;top:0;z-index:2}
@@ -79,7 +82,8 @@ body{overflow-y:auto;overflow-x:hidden}
   #branch-tables{display:block}
   .branch-table-scroll{height:auto;overflow:visible}
   .branch-incident .incident-table{min-width:0}
-  .branch-incident>h3,.branch-incident .incident-table thead{position:static}
+  .branch-card-header,.branch-incident .incident-table thead{position:static}
+  .branch-card-header label{display:none}
   .incident-table thead{display:table-header-group}
   .incident-table tr{break-inside:avoid}
 }
@@ -129,13 +133,15 @@ replace(/filtered=d\.filter[\s\S]*?(?=\$\('target'\)\.textContent)/, `
 const matching=d.filter(x=>(!activeRoad||activeRoad.rows.has(x))&&(!q||(x.join(' ')+' '+stat(x)).toLowerCase().includes(q)));
 if(sort>=0)matching.sort((a,b)=>dir*(sort===2?num(a[2])-num(b[2]):String(sort===4?stat(a):a[sort]||'').localeCompare(String(sort===4?stat(b):b[sort]||''))));
 filtered=matching.filter(x=>!f||stat(x)===f);
-branchFiltered=matching.filter(x=>openStatusOrder.has(stat(x))&&(!openStatusOrder.has(f)||stat(x)===f));
+branchFiltered=matching.filter(x=>openStatusOrder.has(stat(x)));
 renderDetailTables(false,b,[],'',filtered);
 renderDetailTables(true,b,s.map(row=>row[2]),f,branchFiltered);
 $('count').textContent=\`Menampilkan \${filtered.length} dari \${d.length} segmen · Klik baris untuk detail lengkap.\`;
 `);
 replace(/^\$\('heads'\)\.innerHTML=[^\r\n]+?(?=\$\('region'\)\.onchange)/m, `
 const openStatusOrder=new Map(['OGP','NOK','RESCHEDULE'].map((status,i)=>[status,i]));
+const branchStatusFilters=new Map();
+const branchStatusOptions=[['inherit','Ikuti filter utama'],['','Semua status'],...[...openStatusOrder.keys()].map(status=>[status,status])];
 let branchFiltered=[];
 const detailHeaders=[['SITE ID / GROUP',1],['ALPRO',3],['JML INC',2],['STATUS',4],['TARGET',5],['RCA',9],['KENDALA / UPDATE',6],['SUPPORT NEEDED',14]];
 function renderDetailTables(grouped, branch, branchNames, activeStatus, rowsToRender) {
@@ -151,17 +157,28 @@ function renderDetailTables(grouped, branch, branchNames, activeStatus, rowsToRe
   const heads=detailHeaders.map(([label,index])=>\`<th scope="col"\${sort===index?\` aria-sort="\${dir===1?'ascending':'descending'}"\`:''}><button type="button" data-sort="\${index}">\${label} ↕</button></th>\`).join('');
   const colgroup=grouped?'<colgroup>'+'<col>'.repeat(detailHeaders.length)+'</colgroup>':'';
   const makeTable=(rows,status)=>\`<table class="incident-table"\${status?\` aria-label="\${status}"\`:''}>\${colgroup}<thead>\${status?\`<tr><th colspan="8" class="status-title \${status.toLowerCase()}">\${status} · \${rows.length} segmen</th></tr>\`:''}<tr class="column-heads">\${heads}</tr></thead><tbody>\${rows.map(([x,i])=>\`<tr data-i="\${i}"><td class="site">\${esc(x[1])}\${!grouped&&!branch?'<div class="muted">'+esc(x[0])+'</div>':''}</td><td>\${esc(x[3])}</td><td class="num">\${esc(x[2])||'—'}</td><td class="status \${cls(stat(x))}">\${stat(x)}</td><td>\${esc(x[5])||'—'}</td><td class="rca-cell">\${esc(x[9])||'—'}</td><td class="issue">\${esc(x[6])||'—'}</td><td class="support">\${esc(x[14])||'—'}</td></tr>\`).join('')||'<tr><td colspan="8" class="muted">Tidak ada segmen yang cocok.</td></tr>'}</tbody></table>\`;
-  const statuses=activeStatus&&openStatusOrder.has(activeStatus)?[activeStatus]:[...openStatusOrder.keys()];
   const container=$(grouped?'branch-tables':'detail-tables');
   const previousScroll=new Map([...container.querySelectorAll('.branch-table-scroll')].map(el=>[el.dataset.branch,[el.scrollLeft,el.scrollTop]]));
-  container.innerHTML=grouped?[...groups].sort(([a],[b])=>a.localeCompare(b,'id')).map(([name,sets],i)=>
-    \`<section class="branch-incident" aria-labelledby="branch-card-\${i}"><h3 id="branch-card-\${i}">\${esc(name)}</h3><div class="branch-table-scroll" data-branch="\${esc(name)}" role="region" aria-labelledby="branch-card-\${i}" tabindex="0">\${statuses.map(status=>makeTable(sets.get(status)||[],status)).join('')}</div></section>\`
-  ).join('')||'<p class="muted">Tidak ada branch untuk cakupan ini.</p>':makeTable(groups.get('').get('')||[],'');
+  container.innerHTML=grouped?[...groups].sort(([a],[b])=>a.localeCompare(b,'id')).map(([name,sets],i)=>{
+    const selected=branchStatusFilters.get(name)??'inherit';
+    const effective=selected==='inherit'?activeStatus:selected;
+    const statuses=openStatusOrder.has(effective)?[effective]:[...openStatusOrder.keys()];
+    const options=branchStatusOptions.map(([value,label])=>\`<option value="\${value}"\${selected===value?' selected':''}>\${label}</option>\`).join('');
+    return \`<section class="branch-incident" aria-labelledby="branch-card-\${i}"><header class="branch-card-header"><h3 id="branch-card-\${i}">\${esc(name)}</h3><label>Status <select id="branch-status-\${i}" class="branch-status" data-branch="\${esc(name)}" aria-label="Status \${esc(name)}">\${options}</select></label></header><div class="branch-table-scroll" data-branch="\${esc(name)}" role="region" aria-labelledby="branch-card-\${i}" tabindex="0">\${statuses.map(status=>makeTable(sets.get(status)||[],status)).join('')}</div></section>\`;
+  }).join('')||'<p class="muted">Tidak ada branch untuk cakupan ini.</p>':makeTable(groups.get('').get('')||[],'');
   container.querySelectorAll('.branch-table-scroll').forEach(el=>{
     const [left,top]=previousScroll.get(el.dataset.branch)||[0,0];
     el.scrollTo(left,top);
   });
 }
+$('branch-tables').onchange=event=>{
+  const select=event.target.closest('.branch-status');
+  if(!select)return;
+  branchStatusFilters.set(select.dataset.branch,select.value);
+  select.closest('.branch-incident').querySelector('.branch-table-scroll').scrollTop=0;
+  render();
+  $(select.id)?.focus({preventScroll:true});
+};
 for(const container of [$('detail-tables'),$('branch-tables')])container.onclick=event=>{
   const button=event.target.closest('[data-sort]');
   if(button){
@@ -180,6 +197,7 @@ for(const container of [$('detail-tables'),$('branch-tables')])container.onclick
   $('modal').showModal();
 };
 `);
+replace("$('reset').onclick=()=>{roadFilter='';", "$('reset').onclick=()=>{roadFilter='';branchStatusFilters.clear();");
 replace(/function fitSlide\(\)\{[^\r\n]*?addEventListener\('resize',fitSlide\);fitSlide\(\);/, `
 function fitSlide(){
   const slide=$('slide'),frame=$('overview-frame');
