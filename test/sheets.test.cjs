@@ -71,3 +71,20 @@ test('locates the shifted Broadcast summary beside a pivot, keeping Kendala sepa
 test('rejects non-CSV responses instead of displaying stale data as live', async () => {
   await assert.rejects(getDashboard(async () => new Response('<html>Sign in</html>')), /tidak mengirim CSV/);
 });
+
+test('matches a Broadcast total that excludes Kendala against the same detail scope', async () => {
+  const rows = [
+    ['STATUS UPDATE'],
+    ['Periode 10 Desember 2026 | 17:00 WIB'],
+    ['AREA', 'REGIONAL', 'BRANCH', 'DONE RECOVERY', 'ON PROGRESS', 'KENDALA ', 'NOT YET', 'TOTAL (ORDER NON KENDALA)'],
+    ['AREA A', 'SULBAGSEL', 'BONE', '1', '', '1', '', '1'],
+    ['GRAND TOTAL', '', '', '1', '', '1', '', '1']
+  ];
+  const details = [detail[0], ['G1', 'BONE', 'A', '1', '', 'DONE PERMANEN'], ['G2', 'BONE', 'B', '1', '', 'KENDALA']];
+  const result = await getDashboard(async url => new Response(csv(url.searchParams.get('gid') === '0' ? details : rows), {
+    headers: { 'content-type': 'text/csv' }
+  }));
+  assert.equal(result.totalExcludesKendala, true);
+  assert.deepEqual(result.S, [['AREA A', 'SULBAGSEL', 'BONE', 1, 0, 0, 1, 1]]);
+  assert.deepEqual(result.warnings, []);
+});

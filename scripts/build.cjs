@@ -15,18 +15,21 @@ function replace(pattern, replacement) {
 
 // Use V14 markup and styling without shipping the embedded snapshot to the browser.
 replace(/<script>\s*const S=[^\r\n]*?;const \$=/, `<script src="/roadmap.js"></script><script>
-let S=[],D=[];const liveStatusGroups=new Map(${JSON.stringify([...STATUSES])});const $=`);
+let S=[],D=[],totalExcludesKendala=false;const liveStatusGroups=new Map(${JSON.stringify([...STATUSES])});const $=`);
 replace(/const stat=x=>[^;]+;/, `const sourceStat=x=>liveStatusGroups.get(String(x[4]).trim().replace(/\\s+/g,' ').toUpperCase());
-const rawStat=x=>sourceStat(x)==='KENDALA'?'OGP':sourceStat(x)||'Tidak dikenal';
+const rawStat=x=>sourceStat(x)||'Tidak dikenal';
 let plans=new Map();
 const getPlan=x=>plans.get(x);
 const stat=x=>Roadmap.status(rawStat(x),getPlan(x));`);
-replace("s==='RESCHEDULE'?'orange':'red'", "s==='RESCHEDULE'?'orange':s==='NOK'?'red':'muted'");
+replace("s==='RESCHEDULE'?'orange':'red'", "s==='RESCHEDULE'?'orange':s==='NOK'?'red':s==='KENDALA'?'purple':'muted'");
 replace('<body><div id="slide">', '<body data-loading><header id="fixed-dashboard-header" aria-hidden="true" hidden><h1>PROGRES REPETITIVE INCIDENT NODE-B TSEL</h1><small id="fixed-report-period"></small></header><div id="overview-frame"><div id="slide">');
 replace(/<small>[^<]+<\/small>/, '<small id="report-period">Memuat periode laporan…</small>');
 replace('<span id="scope"', '<button id="fullscreen" type="button" hidden>Layar Penuh</button><button id="logout" type="button">Keluar</button><span id="scope"');
 replace('<div class="cards" id="cards">', '<div class="sync-bar"><span id="sync-state" class="muted" role="status">Menghubungkan ke Google Sheets…</span><details id="sync-warnings" hidden><summary>Catatan validasi data</summary><ul id="sync-warning-list"></ul></details></div><div class="cards" id="cards">');
 replace('<select id="status">', '<select id="status" aria-label="Filter status">');
+replace('<option>RESCHEDULE</option></select>', '<option>RESCHEDULE</option><option>KENDALA</option></select>');
+replace('<th class="num">RESCHEDULE</th></tr></thead><tbody id="branchSummary">', '<th class="num">RESCHEDULE</th><th class="num non-kendala-total">TOTAL (ORDER NON KENDALA)</th></tr></thead><tbody id="branchSummary">');
+replace('<table id="alpro"><thead><tr><th>ALPRO</th><th>DONE</th><th>OGP</th><th>NOK</th><th>RESCHEDULE</th>', '<table id="alpro"><thead><tr><th>ALPRO</th><th>DONE</th><th>OGP</th><th>NOK</th><th>RESCHEDULE</th><th>KENDALA</th>');
 replace('<div class="scroll"><table><thead><tr id="heads"></tr></thead><tbody id="rows"></tbody></table></div>', '<div class="scroll" role="region" aria-labelledby="detailTitle" tabindex="0" id="detail-tables"></div>');
 replace('<section class="panel"><div id="hybrid">', '<section class="panel" id="roadmap-panel"><div id="hybrid">');
 replace('<h2 id="detailTitle">', '<div id="incident-detail"><h2 id="detailTitle">');
@@ -34,6 +37,7 @@ replace('<div class="foot" id="target"></div></section></div><footer>', '<div cl
 replace('</footer></main></div><dialog', '</footer></main></div></div><section id="branch-report" aria-labelledby="branch-report-title"><div class="branch-report-header"><h2 id="branch-report-title">DETAIL PER BRANCH | OGP, NOK &amp; RESCHEDULE</h2><label for="branch-report-filter">Branch <select id="branch-report-filter"><option value="">Semua Branch</option></select></label></div><div id="branch-tables"></div></section><dialog');
 replace('/edit" target="_blank"', '/edit?gid=699973240#gid=699973240" target="_blank" rel="noopener noreferrer"');
 replace('ADL020/ADL025: +1 DONE manual di luar Broadcast. Snapshot offline.', 'Sinkronisasi Google Sheets setiap 60 detik saat tab aktif.');
+replace('OGP mencakup KENDALA PROGRESS; status asli di detail.', 'Total Program mencakup Kendala; Total (Order Non Kendala) mengecualikannya.');
 replace('</style>', `
 body[data-loading] :is(.filters,.cards,.layout,#branch-report){display:none}
 .sync-bar{display:flex;position:relative;align-items:center;gap:10px;margin:-4px 0 8px}
@@ -63,11 +67,19 @@ body[data-loading] :is(.filters,.cards,.layout,#branch-report){display:none}
 .branch-table-scroll:focus-visible{outline:2px solid #356d9a;outline-offset:-2px}
 .incident-table .status-title{background:#dce7ef;text-align:left;font-weight:bold}
 .incident-table .status-title.ogp{color:#805400}.incident-table .status-title.nok{color:#a51621}.incident-table .status-title.reschedule{color:#99500a}
+.incident-table .status-title.kendala{color:#753a91}
 .incident-table th>button{border:0;border-radius:0;padding:0;background:none;color:inherit;text-align:left}
 .incident-table th>button:hover{text-decoration:underline}
 .incident-table tr[data-i]{cursor:pointer}
 .incident-table :is(.rca-cell,.issue,.support){white-space:pre-wrap;overflow-wrap:anywhere}
 .incident-table .support{min-width:125px}
+.purple{color:#753a91}
+.mini-table th.non-kendala-total{max-width:105px;white-space:normal}
+@media(min-width:901px),print{
+  #cards{grid-template-columns:repeat(7,minmax(0,1fr))}
+  #cards .kpi h3{min-height:2.4em}
+  #cards .kpi span{font-size:16px;margin-left:8px}
+}
 body{overflow-y:auto;overflow-x:hidden}
 .branch-incident .incident-table{min-width:880px;table-layout:fixed}
 .branch-incident .incident-table :is(th,td){overflow-wrap:anywhere;padding:6px 8px}
@@ -115,10 +127,11 @@ function hybrid(d, report) {
     render();
     [...chart.querySelectorAll('button')].find(el=>el.dataset.week===button.dataset.week)?.focus({preventScroll:true});
   });
-  $('planNote').textContent='Target dari kolom AZ. NOK lewat minggu laporan menjadi RESCHEDULE. OGP mencakup KENDALA. Klik minggu untuk menyaring detail. '+(activeRoad?'Detail: '+activeRoad.label+'. ':'')+(report?'':'Tanggal laporan tidak terbaca; RESCHEDULE tidak dihitung.');
+  $('planNote').textContent='Target dari kolom AZ. NOK lewat minggu laporan menjadi RESCHEDULE. OGP dan KENDALA dihitung terpisah. Klik minggu untuk menyaring detail. '+(activeRoad?'Detail: '+activeRoad.label+'. ':'')+(report?'':'Tanggal laporan tidak terbaca; RESCHEDULE tidak dihitung.');
 }
 
 `);
+replace("${value('Tidak dikenal')?", "${value('KENDALA')?`<span class=\"purple\">KENDALA <b>${value('KENDALA')}</b></span>`:''}${value('Tidak dikenal')?");
 replace('d=D.filter(x=>names.has(x[0]));', `d=!r&&!b?D:D.filter(x=>names.has(x[0]));
 const scopeKey=JSON.stringify([r,b]);
 if(roadScope!==scopeKey){roadScope=scopeKey;roadFilter=''}
@@ -128,11 +141,28 @@ const resByBranch=new Map();
 for(const row of D)if(stat(row)==='RESCHEDULE')resByBranch.set(row[0],(resByBranch.get(row[0])||0)+1);
 const branchRes=row=>Math.min(row[5],resByBranch.get(row[2])||0);`);
 replace("let res=d.filter(x=>stat(x)==='RESCHEDULE').length;", 'let res=s.reduce((sum,row)=>sum+branchRes(row),0);');
+replace("nok-=res;$('scope').textContent", `
+nok-=res;
+const kendala=s.reduce((sum,row)=>sum+(row[7]||0),0);
+const {program,nonKendala}=programTotals(total,kendala);
+$('scope').textContent`);
+replace("['TOTAL PROGRAM',total,'Segmen','','']", "['TOTAL PROGRAM',program,'Segmen','','']");
+replace("['DONE RECOVERY',done,pct(done,total),'green','DONE']", "['DONE RECOVERY',done,pct(done,program),'green','DONE']");
+replace("['OGP + KENDALA',ogp,pct(ogp,total),'amber','OGP']", "['OGP',ogp,pct(ogp,program),'amber','OGP']");
+replace("['NOK',nok,pct(nok,total),'red','NOK']", "['NOK',nok,pct(nok,program),'red','NOK']");
+replace("['RESCHEDULE',res,pct(res,total),'orange','RESCHEDULE']].map", "['RESCHEDULE',res,pct(res,program),'orange','RESCHEDULE'],['KENDALA',kendala,pct(kendala,program),'purple','KENDALA'],['TOTAL (ORDER NON KENDALA)',nonKendala,'Segmen','','']].map");
+replace("['DONE','OGP','NOK','RESCHEDULE'].map(k=>", "['DONE','OGP','NOK','RESCHEDULE','KENDALA'].map(k=>");
+replace('TARGET 100% | Tambahan ${total-done} segmen DONE${total!==d.length?', 'TARGET 100% (NON KENDALA) | Tambahan ${nonKendala-done} segmen DONE${program!==d.length?');
 replace(/let summaryRows=[\s\S]*?(?=let grand=)/, `
 let summaryRows=bench.map(x=>{
-  const res=r?branchRes(x):reg.filter(row=>row[1]===x[2]).reduce((sum,row)=>sum+branchRes(row),0);
-  return {name:x[2],done:x[3],ogp:x[4],nok:x[5]-res,res,total:x[6]};
+  const rows=r?[x]:reg.filter(row=>row[1]===x[2]);
+  const res=rows.reduce((sum,row)=>sum+branchRes(row),0);
+  const totals=programTotals(x[6],rows.reduce((sum,row)=>sum+(row[7]||0),0));
+  return {name:x[2],done:x[3],ogp:x[4],nok:x[5]-res,res,total:totals.program,nonKendala:totals.nonKendala};
 });`);
+replace('total:a.total+x.total}),{done:0,ogp:0,nok:0,res:0,total:0}', 'total:a.total+x.total,nonKendala:a.nonKendala+x.nonKendala}),{done:0,ogp:0,nok:0,res:0,total:0,nonKendala:0}');
+replace('<td class="num">${x.res}</td></tr>', '<td class="num">${x.res}</td><td class="num">${x.nonKendala}</td></tr>');
+replace('<td class="num">${grand.res}</td></tr>', '<td class="num">${grand.res}</td><td class="num">${grand.nonKendala}</td></tr>');
 replace('rc={};', 'rc=Object.create(null);');
 replace('hybrid(d);', 'hybrid(d,report);');
 replace('(!roadFilter||roadKey(x)===roadFilter)', '(!activeRoad||activeRoad.rows.has(x))');
@@ -144,13 +174,16 @@ const branchReportSelect=$('branch-report-filter');
 const scopedBranches=[...new Set(s.map(row=>row[2]))].sort((a,b)=>a.localeCompare(b,'id'));
 const reportBranch=scopedBranches.includes(branchReportSelect.value)?branchReportSelect.value:'';
 opt(branchReportSelect,scopedBranches,'Semua Branch',reportBranch);
-branchFiltered=matching.filter(x=>openStatusOrder.has(stat(x))&&(!reportBranch||x[0]===reportBranch));
+branchFiltered=matching.filter(x=>branchStatuses().includes(stat(x))&&(!reportBranch||x[0]===reportBranch));
 renderDetailTables(false,b,[],filtered);
 renderDetailTables(true,b,reportBranch?[reportBranch]:scopedBranches,branchFiltered);
 $('count').textContent=\`Menampilkan \${filtered.length} dari \${d.length} segmen · Klik baris untuk detail lengkap.\`;
 `);
 replace(/^\$\('heads'\)\.innerHTML=[^\r\n]+?(?=\$\('region'\)\.onchange)/m, `
-const openStatusOrder=new Map(['OGP','NOK','RESCHEDULE'].map((status,i)=>[status,i]));
+const branchStatuses=()=>['OGP','NOK','RESCHEDULE','KENDALA'];
+function programTotals(total,kendala){
+  return {program:totalExcludesKendala?total+kendala:total,nonKendala:totalExcludesKendala?total:Math.max(0,total-kendala)};
+}
 const branchStatusFilters=new Map();
 let branchFiltered=[];
 const detailHeaders=[['SITE ID / GROUP',1],['ALPRO',3],['JML INC',2],['STATUS',4],['TARGET',5],['RCA',9],['KENDALA / UPDATE',6],['SUPPORT NEEDED',14]];
@@ -170,8 +203,9 @@ function renderDetailTables(grouped, branch, branchNames, rowsToRender) {
   const container=$(grouped?'branch-tables':'detail-tables');
   const previousScroll=new Map([...container.querySelectorAll('.branch-table-scroll')].map(el=>[el.dataset.branch,el.scrollLeft]));
   container.innerHTML=grouped?[...groups].sort(([a],[b])=>a.localeCompare(b,'id')).map(([name,sets],i)=>{
-    const allStatuses=[...openStatusOrder.keys()];
-    const selected=branchStatusFilters.get(name)??'';
+    const allStatuses=branchStatuses();
+    const saved=branchStatusFilters.get(name);
+    const selected=allStatuses.includes(saved)||saved==='with-data'?saved:'';
     const statuses=selected==='with-data'?allStatuses.filter(status=>sets.get(status)?.length):selected?[selected]:allStatuses;
     const options=[['','Semua status'],['with-data','Status dengan data'],...allStatuses.map(status=>[status,status])]
       .map(([value,label])=>\`<option value="\${value}"\${selected===value?' selected':''}>\${label}</option>\`).join('');
@@ -239,10 +273,10 @@ addEventListener('resize',fitSlide);fitSlide();
 replace("'Jumlah Site Impact'],...filtered.map(x=>x.map((v,i)=>i===4&&stat(x)==='RESCHEDULE'?'RESCHEDULE':v))];", "'Jumlah Site Impact','Support Needed','Status Dashboard'],...filtered.map(x=>[...x.slice(0,14),x[14]??'',stat(x)])];");
 replace('</script></body></html>', '</script><script src="/present.js" defer></script><script src="/live.js" defer></script></body></html>');
 
-function exportHtml({ S, D, period, checkedAt, warnings }) {
+function exportHtml({ S, D, period, checkedAt, warnings, totalExcludesKendala }) {
   const readScript = file => fs.readFileSync(path.join(__dirname, file), 'utf8');
   // Prevent sheet text from closing the inert JSON script element.
-  const json = JSON.stringify({ S, D, period, checkedAt, warnings }).replace(/</g, '\\u003c');
+  const json = JSON.stringify({ S, D, period, checkedAt, warnings, totalExcludesKendala }).replace(/</g, '\\u003c');
   return html
     .replace('<script src="/roadmap.js"></script>', () => `<script>${readScript('roadmap.js')}</script>`)
     .replace('<button id="fullscreen" type="button" hidden>Layar Penuh</button><button id="logout" type="button">Keluar</button>', '')

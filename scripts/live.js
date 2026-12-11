@@ -55,7 +55,7 @@
           !data.period || !Array.isArray(data.warnings)) throw new Error('Format data tidak valid.');
 
       const checked = format.format(new Date(data.checkedAt)) + ' WIB';
-      const payload = JSON.stringify([data.S, data.D, data.period, data.warnings]);
+      const payload = JSON.stringify([data.S, data.D, data.period, data.warnings, data.totalExcludesKendala]);
       if (payload !== lastPayload) {
         presentDashboard(data, installed);
         lastPayload = payload;
