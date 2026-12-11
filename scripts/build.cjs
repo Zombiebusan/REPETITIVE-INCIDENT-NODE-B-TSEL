@@ -28,7 +28,7 @@ replace('<span id="scope"', '<button id="fullscreen" type="button" hidden>Layar 
 replace('<div class="cards" id="cards">', '<div class="sync-bar"><span id="sync-state" class="muted" role="status">Menghubungkan ke Google Sheets…</span><details id="sync-warnings" hidden><summary>Catatan validasi data</summary><ul id="sync-warning-list"></ul></details></div><div class="cards" id="cards">');
 replace('<select id="status">', '<select id="status" aria-label="Filter status">');
 replace('<option>RESCHEDULE</option></select>', '<option>RESCHEDULE</option><option>KENDALA</option></select>');
-replace('<th class="num">RESCHEDULE</th></tr></thead><tbody id="branchSummary">', '<th class="num">RESCHEDULE</th><th class="num">KENDALA</th><th class="num non-kendala-total">TOTAL (ORDER NON KENDALA)</th></tr></thead><tbody id="branchSummary">');
+replace('<th class="num">RESCHEDULE</th></tr></thead><tbody id="branchSummary">', '<th class="num"><abbr title="Reschedule">RSCDULE</abbr></th><th class="num">KENDALA</th><th class="num non-kendala-total">TOTAL (ORDER NON KENDALA)</th></tr></thead><tbody id="branchSummary">');
 replace('<table id="alpro"><thead><tr><th>ALPRO</th><th>DONE</th><th>OGP</th><th>NOK</th><th>RESCHEDULE</th>', '<table id="alpro"><thead><tr><th>ALPRO</th><th>DONE</th><th>OGP</th><th>NOK</th><th>RESCHEDULE</th><th>KENDALA</th>');
 replace('<div class="scroll"><table><thead><tr id="heads"></tr></thead><tbody id="rows"></tbody></table></div>', '<div class="scroll" role="region" aria-labelledby="detailTitle" tabindex="0" id="detail-tables"></div>');
 replace('<section class="panel"><div id="hybrid">', '<section class="panel" id="roadmap-panel"><div id="hybrid">');
