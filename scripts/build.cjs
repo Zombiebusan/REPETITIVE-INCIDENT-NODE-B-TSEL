@@ -28,7 +28,8 @@ replace('<span id="scope"', '<button id="fullscreen" type="button" hidden>Layar 
 replace('<div class="cards" id="cards">', '<div class="sync-bar"><span id="sync-state" class="muted" role="status">Menghubungkan ke Google Sheets…</span><details id="sync-warnings" hidden><summary>Catatan validasi data</summary><ul id="sync-warning-list"></ul></details></div><div class="cards" id="cards">');
 replace('<select id="status">', '<select id="status" aria-label="Filter status">');
 replace('<option>RESCHEDULE</option></select>', '<option>RESCHEDULE</option><option>KENDALA</option></select>');
-replace('<th class="num">RESCHEDULE</th></tr></thead><tbody id="branchSummary">', '<th class="num"><abbr title="Reschedule">RSCHDL</abbr></th><th class="num">KENDALA</th><th class="num non-kendala-total">TOTAL (ORDER NON KENDALA)</th></tr></thead><tbody id="branchSummary">');
+replace('<table class="mini-table"><thead>', '<table class="mini-table"><colgroup><col style="width:19%"><col style="width:8%"><col style="width:8%"><col style="width:7%"><col style="width:7%"><col style="width:16%"><col style="width:13%"><col style="width:22%"></colgroup><thead>');
+replace('<th class="num">RESCHEDULE</th></tr></thead><tbody id="branchSummary">', '<th class="num">RESCHEDULE</th><th class="num">KENDALA</th><th class="num">TOTAL<br>(ORDER NON KENDALA)</th></tr></thead><tbody id="branchSummary">');
 replace('<table id="alpro"><thead><tr><th>ALPRO</th><th>DONE</th><th>OGP</th><th>NOK</th><th>RESCHEDULE</th>', '<table id="alpro"><thead><tr><th>ALPRO</th><th>DONE</th><th>OGP</th><th>NOK</th><th>RESCHEDULE</th><th>KENDALA</th>');
 replace('<div class="scroll"><table><thead><tr id="heads"></tr></thead><tbody id="rows"></tbody></table></div>', '<div class="scroll" role="region" aria-labelledby="detailTitle" tabindex="0" id="detail-tables"></div>');
 replace('<section class="panel"><div id="hybrid">', '<section class="panel" id="roadmap-panel"><div id="hybrid">');
@@ -74,13 +75,18 @@ body[data-loading] :is(.filters,.cards,.layout,#branch-report){display:none}
 .incident-table :is(.rca-cell,.issue,.support){white-space:pre-wrap;overflow-wrap:anywhere}
 .incident-table .support{min-width:125px}
 .purple{color:#753a91}
-.mini-table th.non-kendala-total{max-width:105px;white-space:normal}
+#slide .mini-table{width:100%;table-layout:fixed;font-size:13px}
+#slide .mini-table :is(th,td){padding:5px 4px;white-space:normal;overflow-wrap:anywhere;vertical-align:middle}
+#slide .mini-table th{line-height:1.15}
+@media(max-width:600px){
+  #slide .mini-table{font-size:11px}
+  #slide .mini-table :is(th,td){padding:4px 2px}
+}
 @media screen and (min-width:901px){
   #slide main{padding-inline:24px}
   #slide>header{padding-inline:24px}
   #fixed-dashboard-header{padding-inline:24px}
   #slide .layout{grid-template-columns:minmax(0,38%) minmax(0,1fr)}
-  #slide .mini-table :is(th,td){padding-inline:7px}
 }
 @media(min-width:901px),print{
   #cards{grid-template-columns:repeat(7,minmax(0,1fr))}
