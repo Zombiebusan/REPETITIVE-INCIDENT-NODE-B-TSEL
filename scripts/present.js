@@ -20,4 +20,5 @@ function presentDashboard(data, preserveFilters = false) {
   }));
   render();
   document.body.removeAttribute('data-loading');
+  fitSlide();
 }

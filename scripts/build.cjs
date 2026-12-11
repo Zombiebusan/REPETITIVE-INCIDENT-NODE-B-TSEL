@@ -75,6 +75,13 @@ body[data-loading] :is(.filters,.cards,.layout,#branch-report){display:none}
 .incident-table .support{min-width:125px}
 .purple{color:#753a91}
 .mini-table th.non-kendala-total{max-width:105px;white-space:normal}
+@media screen and (min-width:901px){
+  #slide main{padding-inline:24px}
+  #slide>header{padding-inline:24px}
+  #fixed-dashboard-header{padding-inline:24px}
+  #slide .layout{grid-template-columns:minmax(0,38%) minmax(0,1fr)}
+  #slide .mini-table :is(th,td){padding-inline:7px}
+}
 @media(min-width:901px),print{
   #cards{grid-template-columns:repeat(7,minmax(0,1fr))}
   #cards .kpi h3{min-height:2.4em}
@@ -96,6 +103,7 @@ body{overflow-y:auto;overflow-x:hidden}
 @media print{
   html,body{width:auto;height:auto;overflow:visible}
   #overview-frame{height:1080px!important}
+  #slide{width:1920px!important}
   #branch-report{page:branch-report}
   .sync-bar,#fixed-dashboard-header{display:none}
   #branch-tables{display:block}
@@ -247,15 +255,17 @@ replace(/function fitSlide\(\)\{[^\r\n]*?addEventListener\('resize',fitSlide\);f
 function fitSlide(){
   const slide=$('slide'),frame=$('overview-frame');
   if(innerWidth<=900){
-    slide.style.transform='';slide.style.left='';slide.style.top='';frame.style.height='';
+    slide.style.width='';slide.style.transform='';slide.style.left='';slide.style.top='';frame.style.height='';
     updateFixedHeader();
     return;
   }
   const width=document.documentElement.clientWidth;
   const z=Math.min(width/1920,innerHeight/1080);
   frame.style.height=innerHeight+'px';
+  // Expand the layout on wide screens without stretching the typography.
+  slide.style.width=\`\${width/z}px\`;
   slide.style.transform=\`scale(\${z})\`;
-  slide.style.left=\`\${(width-1920*z)/2}px\`;
+  slide.style.left='0px';
   slide.style.top=\`\${(innerHeight-1080*z)/2}px\`;
   updateFixedHeader();
 }
