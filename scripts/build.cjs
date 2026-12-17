@@ -180,6 +180,7 @@ replace('<td class="num">${x.res}</td></tr>', '<td class="num">${x.res}</td><td 
 replace('<td class="num">${grand.res}</td></tr>', '<td class="num">${grand.res}</td><td class="num">${grand.kendala}</td><td class="num">${grand.nonKendala}</td></tr>');
 replace('rc={};', 'rc=Object.create(null);');
 replace('hybrid(d);', 'hybrid(d,report);');
+replace("'DETAIL '+d.length+' SEGMEN | HISTORICAL INCIDENT'", "'HISTORICAL INCIDENT'");
 replace('(!roadFilter||roadKey(x)===roadFilter)', '(!activeRoad||activeRoad.rows.has(x))');
 replace(/filtered=d\.filter[\s\S]*?(?=\$\('target'\)\.textContent)/, `
 const matching=d.filter(x=>(!activeRoad||activeRoad.rows.has(x))&&(!q||(x.join(' ')+' '+stat(x)).toLowerCase().includes(q)));
