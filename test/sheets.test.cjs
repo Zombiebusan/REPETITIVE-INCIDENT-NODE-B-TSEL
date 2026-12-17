@@ -88,3 +88,21 @@ test('matches a Broadcast total that excludes Kendala against the same detail sc
   assert.deepEqual(result.S, [['AREA A', 'SULBAGSEL', 'BONE', 1, 0, 0, 1, 1]]);
   assert.deepEqual(result.warnings, []);
 });
+
+test('reads the Broadcast Open Order and Assessment FO columns with matching detail statuses', async () => {
+  const rows = [
+    ['STATUS UPDATE'],
+    ['Periode 17 Desember 2026 | 15:30 WIB'],
+    ['AREA', 'REGIONAL', 'BRANCH', 'DONE RECOVERY', 'ON PROGRESS', 'KENDALA ', 'OGP ASSESSMENT FO', 'OPEN ORDER', 'TOTAL\n(ORDER NON KENDALA)'],
+    ['4', 'SULBAGSEL', 'BONE', '1', '1', '1', '1', '1', '4'],
+    ['GRAND TOTAL', '', '', '1', '1', '1', '1', '1', '4']
+  ];
+  const details = [detail[0], ...['DONE PERMANEN', 'ON PROGRES', 'KENDALA', 'OGP ASSESSMENT FO', 'ORDER OPEN']
+    .map((status, i) => [`G${i}`, 'BONE', `Site ${i}`, '1', '', status])];
+  const result = await getDashboard(async url => new Response(csv(url.searchParams.get('gid') === '0' ? details : rows), {
+    headers: { 'content-type': 'text/csv' }
+  }));
+  assert.deepEqual(result.S, [['4', 'SULBAGSEL', 'BONE', 1, 2, 1, 4, 1]]);
+  assert.equal(result.D.at(-1)[4], 'ORDER OPEN');
+  assert.deepEqual(result.warnings, []);
+});

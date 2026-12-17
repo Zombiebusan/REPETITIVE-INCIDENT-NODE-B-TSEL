@@ -38,7 +38,7 @@ replace('<div class="foot" id="target"></div></section></div><footer>', '<div cl
 replace('</footer></main></div><dialog', '</footer></main></div></div><section id="branch-report" aria-labelledby="branch-report-title"><div class="branch-report-header"><h2 id="branch-report-title">DETAIL PER BRANCH | OGP, NOK &amp; RESCHEDULE</h2><label for="branch-report-filter">Branch <select id="branch-report-filter"><option value="">Semua Branch</option></select></label></div><div id="branch-tables"></div></section><dialog');
 replace('/edit" target="_blank"', '/edit?gid=699973240#gid=699973240" target="_blank" rel="noopener noreferrer"');
 replace('ADL020/ADL025: +1 DONE manual di luar Broadcast. Snapshot offline.', 'Sinkronisasi Google Sheets setiap 60 detik saat tab aktif.');
-replace('OGP mencakup KENDALA PROGRESS; status asli di detail.', 'Total Program mencakup Kendala; Total (Order Non Kendala) mengecualikannya.');
+replace('OGP mencakup KENDALA PROGRESS; status asli di detail.', 'Total Program mencakup Kendala; Total (Order Non Kendala) mengecualikannya. OGP mencakup Assessment FO; Open Order mengikuti kelompok NOK/Reschedule.');
 replace('</style>', `
 body[data-loading] :is(.filters,.cards,.layout,#branch-report){display:none}
 .sync-bar{display:flex;position:relative;align-items:center;gap:10px;margin:-4px 0 8px}
